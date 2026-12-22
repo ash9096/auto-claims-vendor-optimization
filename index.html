@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto Claims Vendor Optimization</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a consulting briefing, skimmable, every fact kept but folded
+   IDEA a claims supply-chain map: every vendor a station on the claim's route
+   PICTURE the lifecycle map of vendors at top; one diagram per module
+   COLOUR ice ground, deep ink, one hot pink for what matters
+   TYPE Space Grotesk for headings, Inter for text
+   LAYOUT title + finding, key figures row, supply-chain map full width; sections = takeaway, diagram, folds */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--card:light-dark(#ffffff,#0d3141);--soft:light-dark(#c9e6f0,#11394b);--line:light-dark(#9cc3d1,#2d5b6e);--mute:light-dark(#3d5a66,#a9c6d1);--acc:#ff2e7e;--accsoft:light-dark(#ffe0ec,#4a1630)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,46px);max-width:36ch}
+h2{font-size:clamp(26px,3.2vw,36px);max-width:28ch}
+h3{font-size:19px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:18px;max-width:68ch;margin-top:14px}
+.note{font-size:13px;color:var(--mute)}
+nav.toc{position:relative;background:var(--ink);color:var(--bg);z-index:5}
+nav.toc .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);overflow-x:auto}
+nav.toc a{flex:none;text-decoration:none;font-size:14px;padding:10px 12px;border-radius:6px;white-space:nowrap}
+nav.toc a:hover,nav.toc a:focus-visible{background:color-mix(in srgb,var(--bg) 18%,transparent);outline:none}
+@media(min-width:900px){nav.toc{position:sticky;top:0}}
+nav.toc .lab{display:none}
+nav.toc a.on{background:var(--acc);color:#fff}
+@media(min-width:1000px){body{padding-left:232px}nav.toc{position:fixed;top:0;left:0;bottom:0;width:232px;overflow-y:auto}nav.toc .lab{display:block;font:700 18px "Space Grotesk",sans-serif;padding:24px 26px 10px}nav.toc .scroll{flex-direction:column;overflow-x:visible;padding:0 12px 24px;gap:2px}nav.toc a{white-space:normal;padding:9px 14px}html{scroll-padding-top:16px}}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:26px 0}
+.figs div{background:var(--card);padding:14px 16px}
+.figs b{display:block;font:700 clamp(26px,3vw,34px)/1 "Space Grotesk",sans-serif;white-space:nowrap}
+.figs div:first-child b{color:var(--acc)}
+.figs span{font-size:13px;color:var(--mute);display:block;margin-top:6px}
+.figs em{display:block;font-style:normal;font-size:13px;color:var(--ink);margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.figs em b{display:inline;font:600 13px Inter,sans-serif;color:inherit;white-space:normal}
+@media(min-width:760px){.figs{grid-template-columns:repeat(5,minmax(0,1fr))}.figs div{padding:12px 13px}.figs b{font-size:clamp(20px,2.1vw,30px)}.figs span,.figs em{font-size:12.5px}.figs em b{font-size:12.5px}}
+.chain{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:8px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;position:relative}
+.stage h4{margin:0 0 8px;font:700 15px "Space Grotesk",sans-serif}
+.stage .n{font-size:12px;color:var(--mute);display:block;margin-bottom:2px}
+.chip{display:inline-block;font-size:13px;background:var(--soft);border-radius:4px;padding:3px 7px;margin:0 4px 5px 0}
+.chip.hot{background:var(--accsoft);outline:1px solid var(--acc)}
+.stage:not(:last-child)::after{content:"";position:absolute;right:-9px;top:22px;border:6px solid transparent;border-left-color:var(--mute)}
+.legend{font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;background:var(--accsoft);outline:1px solid var(--acc);vertical-align:-1px;margin-right:6px}
+section{border-top:1px solid var(--line)}
+.take{font-size:18px;font-weight:500;border-left:4px solid var(--acc);padding:4px 0 4px 14px;margin:16px 0 18px;max-width:70ch}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.dia{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto}
+.dia svg{display:block;width:100%;height:auto;min-width:620px}
+.dia.fit{overflow:visible}
+.dia.fit svg{min-width:0;max-width:860px;margin:0 auto}
+.dia svg text{fill:var(--ink);font-family:Inter,sans-serif}
+.dia .q{fill:var(--mute)}
+.dia .b{fill:var(--card);stroke:var(--line);stroke-width:1.3}
+.dia .a{fill:var(--accsoft);stroke:var(--acc);stroke-width:2}
+.dia .s{fill:var(--soft);stroke:none}
+.dia .ln{stroke:var(--mute);stroke-width:1.4;fill:none}
+.dia .al{stroke:var(--acc);stroke-width:2;fill:none}
+.dia .h{font-family:"Space Grotesk",sans-serif;font-weight:700}
+ul.k{margin:0;padding-left:20px}
+ul.k li{margin-bottom:6px}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-top:14px}
+summary{cursor:pointer;padding:12px 16px;font-weight:600;min-height:44px;display:flex;align-items:center}
+summary:focus-visible{outline:2px solid var(--acc)}
+details>div{padding:0 16px 16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 4px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;background:var(--soft)}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.models{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:16px}
+.model{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+.model h4{margin:0 0 4px;font:700 16px "Space Grotesk",sans-serif}
+.model .who{font-size:13px;color:var(--mute);margin-bottom:8px}
+.model p{font-size:14.5px;margin-bottom:8px}
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
+.track{position:relative;height:16px;background:var(--soft);border-radius:3px}
+.rng{position:absolute;top:0;bottom:0;background:var(--acc);border-radius:3px;opacity:.85}
+.lo{position:absolute;top:0;bottom:0;left:0;background:color-mix(in srgb,var(--acc) 35%,transparent);border-radius:3px 0 0 3px}
+.bar .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar.tot{font-weight:600;border-top:1px solid var(--line);padding-top:8px}
+abbr.g{text-decoration:underline dotted;text-decoration-color:var(--acc);text-underline-offset:3px;cursor:help}
+abbr.g:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.dia text.gt{cursor:help}
+#tip{position:fixed;z-index:50;max-width:min(320px,86vw);background:var(--ink);color:var(--bg);font:400 13px/1.45 Inter,sans-serif;padding:8px 11px;border-radius:6px;pointer-events:none;opacity:0;transition:opacity .12s;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#tip.show{opacity:1}
+#tip b{font-weight:600}
+.gm{border-collapse:separate;border-spacing:3px;font-size:13px;min-width:640px}
+.gm th{background:none;font-weight:600;font-size:12.5px;vertical-align:bottom;padding:4px 6px}
+.gm td{text-align:center;border:0;border-radius:4px;padding:8px 4px;font-weight:500}
+.gm td.c{text-align:left;font-weight:600;background:none;padding-left:0}
+.gm .S{background:var(--soft)}
+.gm .P{background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.gm .G{background:var(--acc);color:#fff}
+.gm td[data-tip]{cursor:help}
+.gm td[data-tip]:hover,.gm td[data-tip]:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.gkey{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:8px 0 4px}
+.gkey i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.gid{font:700 13px "Space Grotesk",sans-serif;color:var(--acc);white-space:nowrap}
+.chip.ind,.pill.ind{background:var(--soft);outline:1px solid var(--line)}
+.chip.al,.pill.al{background:var(--acc);color:#fff}
+.chip.ul,.pill.ul{background:var(--accsoft);outline:1px solid var(--acc)}
+.pill{display:inline-block;font:600 12.5px Inter,sans-serif;padding:2px 9px;border-radius:99px;white-space:nowrap;vertical-align:2px;margin-right:6px}
+.legend .pill{margin-left:10px}
+footer{background:var(--ink);color:var(--bg)}
+footer ul{columns:2 22em;padding-left:18px;font-size:14px}
+footer li{margin-bottom:6px;break-inside:avoid}
+@media(max-width:900px){.chain{grid-template-columns:repeat(3,minmax(0,1fr))}.stage:nth-child(3)::after{display:none}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.chain{grid-template-columns:repeat(2,minmax(0,1fr))}.stage::after{display:none}.bar{grid-template-columns:minmax(0,1fr) 6.5em}.bar .track{grid-column:1/-1;grid-row:2}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);font-weight:600;text-align:left;flex:0 0 40%}}
+@media(prefers-reduced-motion:no-preference){.chip.hot{animation:pulse 2.4s ease-in-out 2}@keyframes pulse{50%{outline-width:3px}}}
+.jr{margin:26px 0 30px}
+.jsc{font-size:16.5px;max-width:78ch;margin:6px 0 14px}
+.jf{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.jf button{min-height:44px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.jf button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.jf button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.jf .pill{width:14px;height:14px;padding:0;margin:0;vertical-align:0}
+.jscroll{padding-top:8px}
+.jleg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;font-size:13.5px;color:var(--mute);margin:0 0 10px}
+.jleg span{display:inline-flex;align-items:center}
+.jleg .lkd{display:inline-grid;place-items:center;background:var(--acc);color:#fff;border-radius:99px;font:700 11px/1 Inter,sans-serif;font-style:normal;padding:4px 6px;margin-right:8px;box-shadow:0 0 0 2px var(--card)}
+.jleg .dsh{display:inline-block;width:22px;height:14px;border:1.5px dashed var(--mute);border-radius:4px;margin-right:8px}
+.jleg .dsh.fd{opacity:.45}
+.jgrid{display:grid;grid-template-columns:150px repeat(6,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:10px}
+.jh{padding:10px 8px;font-size:12.5px;color:var(--mute);border-bottom:1px solid var(--line);border-left:1px dashed var(--line)}
+.jh b{display:block;font:700 14px "Space Grotesk",sans-serif;color:var(--ink)}
+.jh.j0{border-left:0}
+.jl{padding:12px 10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--mute)}
+.jl b{font:700 15px "Space Grotesk",sans-serif;color:var(--ink)}
+.jl .je{font-size:24px;line-height:1}
+.jc{position:relative;padding:12px 7px;border-top:1px solid var(--line);border-left:1px dashed var(--line);display:flex;flex-direction:column;justify-content:center;gap:8px}
+.jc.on::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:color-mix(in srgb,var(--acc) 30%,var(--line))}
+.jc.st::before{left:50%}
+.jc.en::before{right:50%}
+.jc.st.en::before{display:none}
+.vn{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-height:44px;padding:7px 9px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 13px/1.25 Inter,sans-serif;text-align:left;cursor:pointer;transition:opacity .15s,transform .15s}
+.vn:hover{transform:translateY(-2px);border-color:var(--ink)}
+.vn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vn .e{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:17px;background:var(--soft)}
+.vn.al .e{background:var(--acc)}
+.vn.ul .e{background:var(--accsoft)}
+.vn .t{display:block;width:100%;overflow-wrap:break-word;hyphens:auto}
+.vn .mk .pill{max-width:100%;white-space:normal}
+.vn .ph{display:none;color:var(--mute)}
+.vn .nt{display:block;font-size:11.5px;font-weight:400;line-height:1.3;color:var(--mute);margin-top:2px}
+.vn .mk{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.vn .mk .pill,.jp .pill{font-size:11px;padding:1px 7px;margin:0;font-style:normal}
+.vn.ev{border-style:dashed}
+.vn.gh{border-style:dashed;opacity:.7}
+.vn .lk{position:absolute;top:-9px;right:-7px;background:var(--acc);color:#fff;border-radius:99px;font:700 11px/1 Inter,sans-serif;padding:4px 6px;box-shadow:0 0 0 2px var(--card)}
+.vn.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.vn.dim{opacity:.16}
+@media(prefers-reduced-motion:no-preference){.vn{animation:pop .45s ease-out both;animation-delay:var(--d)}@keyframes pop{from{opacity:0;transform:translateY(8px)}}}
+.jp{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:18px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-top:12px;min-height:150px}
+.jpa{display:flex;gap:14px;align-items:flex-start}
+.jpa .big{font-size:40px;line-height:1}
+.jp h4{margin:0 0 4px;font:700 20px "Space Grotesk",sans-serif}
+.jp .mk2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.jcost{font:700 18px "Space Grotesk",sans-serif}
+.jpb p{margin-bottom:10px}
+.lkbox{background:var(--accsoft);border-radius:8px;padding:10px 12px;font-size:15px}
+.lkbox a{font-weight:600;white-space:nowrap}
+.jsum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:14px}
+.jsum div{background:var(--card);padding:12px 14px}
+.jsum b{display:block;font:700 clamp(22px,2.4vw,30px)/1 "Space Grotesk",sans-serif;white-space:nowrap}
+.jsum div:last-child b{color:var(--acc)}
+.jsum span{display:block;font-size:13px;color:var(--mute);margin-top:6px}
+.jh4{font:700 16px "Space Grotesk",sans-serif;margin:18px 0 0}
+.cb{display:flex;height:24px;border-radius:6px;overflow:hidden;margin:8px 0 8px;border:1px solid var(--line)}
+.cb span.ind{background:var(--soft)}
+.cb span.al{background:var(--acc)}
+.cb span.ul{background:var(--accsoft)}
+.cbl{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;font-variant-numeric:tabular-nums}
+.cbl .pill{font-style:normal}
+@media(max-width:600px){.jscroll{padding-top:0}.jgrid{display:block;border:0;background:none}.vn{flex-direction:row;align-items:center;gap:8px}.jh{display:none}.jl{flex-direction:row;align-items:center;gap:8px;border-top:0;padding:16px 0 6px}.jl span:last-child{display:none}.jc{border:0;padding:4px 0}.jc:empty{display:none}.jc.on::before{display:none}.vn .ph{display:inline}.jp{grid-template-columns:minmax(0,1fr)}.jsum{grid-template-columns:repeat(2,minmax(0,1fr))}.jsum div:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+
+<header class="band" id="top"><div class="wrap">
+<h1>Auto claims vendor optimization: the next severity lever</h1>
+<p class="lede">Outside firms touch every auto claim and steer most of what it costs, yet carriers manage shops, towers, rental, appraisers, salvage, lawyers and medical reviewers in separate silos. The offering: manage them as one claims supply chain, priced and routed on <b>total cost of claim</b> (indemnity + ALAE + ULAE + customer outcome), not unit rate.</p>
+<h3>Five numbers that frame the vendor question</h3>
+<div class="figs">
+<div><b>$40.0bn</b><span>paid to outside firms for handling US P&amp;C claims in 2025: lawyers, adjusters, appraisers, bill review</span><em><b>Why it matters:</b> 46.5% of all claim handling cost (LAE). The LAE side of vendor optimization.</em></div>
+<div><b>23.1%</b><span>of 2025 auto claims were total losses, a record</span><em><b>Why it matters:</b> every total loss runs through towing, storage, valuation and salvage vendors.</em></div>
+<div><b>+10.3%</b><span>rise in paid bodily injury claim cost, 2025 vs 2024</span><em><b>Why it matters:</b> injury claims are where defence lawyers and medical review vendors work.</em></div>
+<div><b>15.9 days</b><span>average collision rental, Q4 2025 (2.8 days more than Q4 2020)</span><em><b>Why it matters:</b> every rental day is paid as part of the claim, and repair speed sets it.</em></div>
+<div><b>31.7%</b><span>of US collision repair revenue sits with the five largest repair chains, which run 13.3% of shops</span><em><b>Why it matters:</b> repair vendors are consolidating, so their negotiating power is rising.</em></div>
+</div>
+<p class="note">Sources: S&amp;P Global Market Intelligence statutory data, 2025 (outside claim services in LAE); CCC Crash Course 2026 (total losses, bodily injury severity); Enterprise Length of Rental, Q4 2025; Focus Advisors 2025 mid-year review (repair chains).</p>
+<h3>The full vendor map: every vendor type, stage by stage</h3>
+<div class="chain">
+<div class="stage"><span class="n">Stage 1</span><h4>FNOL and triage</h4><span class="chip ul">FNOL BPO</span><span class="chip ul">Telematics</span><span class="chip ul">Photo apps</span><span class="chip ul">Glass admin</span></div>
+<div class="stage"><span class="n">Stage 2</span><h4>Physical damage</h4><span class="chip ind">DRP shops</span><span class="chip ind">MSOs</span><span class="chip ind">ADAS calibration</span><span class="chip ind">EV specialists</span><span class="chip ind">PDR</span><span class="chip ind">Parts</span><span class="chip ind">Rental</span><span class="chip ind">Towing, storage</span></div>
+<div class="stage"><span class="n">Stage 3</span><h4>Appraisal, total loss</h4><span class="chip ul">Field / desk IA</span><span class="chip ul">Photo AI</span><span class="chip ul">Valuation</span><span class="chip ind">Salvage auction</span><span class="chip ind">Title</span></div>
+<div class="stage"><span class="n">Stage 4</span><h4>Injury (BI, PIP)</h4><span class="chip al">Bill review</span><span class="chip al">IME</span><span class="chip al">Peer review</span><span class="chip al">Nurse CM</span><span class="chip ind">PBM</span></div>
+<div class="stage"><span class="n">Stage 5</span><h4>Litigation</h4><span class="chip al">Panel counsel</span><span class="chip al">Staff counsel</span><span class="chip al">Experts</span><span class="chip al">ELM / LBR</span><span class="chip al">Mediation</span></div>
+<div class="stage"><span class="n">Stage 6</span><h4>SIU and recovery</h4><span class="chip ul">Field SIU</span><span class="chip ul">OSINT data</span><span class="chip ind">Subrogation</span><span class="chip ul">Arbitration</span><span class="chip ind">Credit hire (UK)</span></div>
+</div>
+<p class="legend">Colour shows where each vendor's bill is booked:<span class="pill ind">Indemnity</span>claim payment<span class="pill al">ALAE</span>defending a claim<span class="pill ul">ULAE</span>handling claims. Usual treatment; a few items vary by carrier.</p>
+<p class="note">Full reference with every table and source: <a href="https://claude.ai/artifact/Fy94hzakmkanbL1xCJboFg">Deep Research Blueprint doc</a>. Figures marked indicative are consulting estimates, not published benchmarks.</p>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="lab">Contents</div><div class="scroll">
+<a href="#top">Summary</a>
+<a href="#overview">Vendor ecosystem</a><a href="#market">How carriers manage vendors</a><a href="#friction">Where money leaks</a><a href="#contracts">What good looks like</a><a href="#ai">Gaps and our offering</a><a href="#roadmap">Roadmap and value</a><a href="#sources">Sources</a>
+</div></nav>
+
+<section id="overview" class="band" data-g="overview"><div class="wrap">
+<h2>The vendor ecosystem at a glance</h2>
+<p class="take">A vendor is any outside firm the insurer pays during a claim. Some fix or replace things, so their bill is part of the claim payment (indemnity). Others help handle the claim, so their fee is claim handling cost (LAE). Vendor optimization manages both groups together, on total cost of claim.</p>
+<h3>1. Three groups, by where the bill is booked</h3>
+<div class="models">
+<div class="model"><h4><span class="pill ind">Indemnity</span>Fix or replace</h4><div class="who">Part of the claim payment · loss ratio</div><p>Repair shops (DRP, MSO, PDR, glass), ADAS calibration, parts, rental, towing and storage. Salvage sale proceeds reduce it.</p></div>
+<div class="model"><h4><span class="pill al">ALAE</span>Defend one claim</h4><div class="who">Statutory DCC · coded to the claim</div><p>Defence counsel (panel and staff), experts, e-discovery, mediation, legal bill review, medical bill review, IMEs and peer review, surveillance on a defended claim.</p></div>
+<div class="model"><h4><span class="pill ul">ULAE</span>Handle claims</h4><div class="who">Statutory A&amp;O · claims overhead</div><p>Independent adjusters and appraisers, valuation, photo and estimating tools, FNOL call centres and TPAs, coverage counsel, SIU vendors. Salvage, title and subrogation fees are not handling cost: they are taken off the money recovered.</p></div>
+</div>
+<h3>2. Each vendor: where it works, what it is paid for, where it is booked</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Vendor</th><th>Where in the claim</th><th>Paid for</th><th>Booked as</th></tr></thead><tbody>
+<tr><td>Repair shops, MSOs, glass, PDR</td><td>Physical damage</td><td>Repairing the vehicle</td><td><span class="pill ind">Indemnity</span></td></tr>
+<tr><td>ADAS calibration, parts</td><td>Physical damage</td><td>Calibration work, parts</td><td><span class="pill ind">Indemnity</span></td></tr>
+<tr><td>Rental</td><td>Physical damage</td><td>Days of a replacement car</td><td><span class="pill ind">Indemnity</span></td></tr>
+<tr><td>Towing and storage</td><td>First notice, physical damage</td><td>Tow, storage days</td><td><span class="pill ind">Indemnity</span></td></tr>
+<tr><td>Salvage auction</td><td>Total loss</td><td>Selling the wreck</td><td><span class="pill ind">Indemnity</span> reduces it (proceeds)</td></tr>
+<tr><td>Title and lien service</td><td>Total loss</td><td>Paying off the car loan, getting the title</td><td><span class="pill ind">Indemnity</span> the loan payoff is part of the claim; the service fee is taken off the salvage proceeds</td></tr>
+<tr><td>Independent adjusters, appraisers, valuation</td><td>Appraisal, total loss</td><td>Inspecting, estimating, valuing</td><td><span class="pill ul">ULAE</span></td></tr>
+<tr><td>FNOL call centre, TPA, claims tools</td><td>First notice and across the claim</td><td>Handling work, software</td><td><span class="pill ul">ULAE</span></td></tr>
+<tr><td>Coverage counsel</td><td>Coverage disputes</td><td>Coverage opinions</td><td><span class="pill ul">ULAE</span></td></tr>
+<tr><td>Defence counsel, experts, mediation</td><td>Litigation</td><td>Defending the suit</td><td><span class="pill al">ALAE</span></td></tr>
+<tr><td>Medical bill review, IME, peer review</td><td>Injury</td><td>Checking and containing medical cost</td><td><span class="pill al">ALAE</span></td></tr>
+<tr><td>SIU vendors</td><td>Fraud review</td><td>Investigation</td><td><span class="pill ul">ULAE</span> surveillance on a defended claim: ALAE</td></tr>
+<tr><td>Subrogation agency</td><td>Recovery</td><td>Recovering from the at-fault party</td><td><span class="pill ind">Indemnity</span> recovery reduces it, net of the agency fee</td></tr>
+</tbody></table></div>
+<p class="note">Usual statutory treatment under NAIC SSAP No. 55. Salvage, title and subrogation fees are taken off the money recovered, not booked as LAE (the NAIC instructions say expenses for disposal of salvage are deducted from salvage); a few items, such as nurse case management, vary by carrier.</p>
+<details><summary>Where vendor costs sit in every $100 of premium</summary><div>
+<div class="dia"><svg viewBox="0 0 980 200" role="img" aria-label="Where vendor costs sit in every 100 dollars of US P&amp;C premium, 2025">
+<g font-size="13">
+<path class="ln" d="M40 52V42H877V52"/>
+<text x="458" y="30" text-anchor="middle" class="h" font-size="14">Combined ratio 93.0 (incl. 0.6 dividends)</text>
+<rect x="40" y="62" width="518" height="62" rx="6" class="s"/>
+<text x="299" y="88" text-anchor="middle" class="h" font-size="14">Indemnity 57.6</text>
+<text x="299" y="108" text-anchor="middle" class="q">repair, parts, rental, towing, settlements</text>
+<rect x="558" y="62" width="34" height="62" style="fill:var(--acc)"/>
+<text x="575" y="98" text-anchor="middle" class="h" style="fill:#fff">A</text>
+<rect x="592" y="62" width="47" height="62" class="a"/>
+<text x="615.5" y="98" text-anchor="middle" class="h">U</text>
+<rect x="639" y="62" width="232" height="62" class="b"/>
+<text x="755" y="88" text-anchor="middle" class="h" font-size="14">Expense 25.8</text>
+<text x="755" y="108" text-anchor="middle" class="q">commissions, admin</text>
+<rect x="877" y="62" width="63" height="62" rx="6" class="b"/>
+<text x="908.5" y="98" text-anchor="middle" class="h">7.0</text>
+<text x="908.5" y="146" text-anchor="middle" class="q">profit</text>
+<path class="ln" d="M558 134V144H639V134"/>
+<text x="598" y="166" text-anchor="middle" class="h">LAE 9.0 = ALAE 3.7 + ULAE 5.2</text>
+<text x="598" y="186" text-anchor="middle" class="q">lawyers, bill review · adjusters, appraisers</text>
+</g></svg></div>
+<p class="note">US P&amp;C industry, 2025, per $100 of premium (S&amp;P Global Market Intelligence statutory data). ALAE/ULAE split 41/59 from the NAIC 2025 Insurance Expense Exhibit. Vendor fees inside LAE (outside claim services) were $40.0bn in 2025, 46.5% of all claim handling cost.</p>
+</div></details>
+<details><summary>What it means for the offering</summary><div>
+<ul class="k">
+<li><b>Two prizes, two ratios.</b> Better repair, rental and towing decisions lower indemnity (the loss ratio), the bigger prize. Better lawyer, adjuster and bill-review decisions lower vendor fees (the LAE ratio).</li>
+<li><b>They interact.</b> A small bill-review fee (LAE) can cut far more from a medical bill (indemnity); a good appraiser's fee prevents an inflated estimate. Judge each vendor on total cost of claim, not its own fee.</li>
+<li><b>Keep the numbers apart.</b> Report indemnity and LAE savings separately and together (combined ratio), so nothing is counted twice.</li>
+<li><b>Open positioning question.</b> The LAE offering already covers vendor fees (ALAE and ULAE). Should the indemnity side sit inside it, or in this separate offering?</li>
+</ul>
+</div></details>
+</div></section>
+
+<section id="market" class="band" data-g="market"><div class="wrap">
+<h2>Market study: how insurers manage vendors today</h2>
+<p class="take">Carriers sit on a spectrum from open customer choice to owning the repair shop. Leaders control the vendor with technology mandates and performance ranking; almost none manage cost across vendor categories as one system.</p>
+<div class="dia"><svg viewBox="0 0 980 300" role="img" aria-label="Spectrum of carrier control over the vendor chain">
+<text x="20" y="28" class="h" font-size="17">Carrier control over the repair vendor, low to high</text>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff2e7e"/></marker></defs>
+<line x1="20" y1="58" x2="955" y2="58" class="al" marker-end="url(#ar)"/>
+<g font-size="13">
+<rect x="20" y="74" width="178" height="200" rx="8" class="b"/><text x="34" y="100" class="h" font-size="15">Open choice</text><text x="34" y="120" class="q">Pay prevailing rate</text><text x="34" y="137" class="q">to any shop</text><text x="34" y="172">Regional carriers,</text><text x="34" y="189">non-DRP claims;</text><text x="34" y="206">MA and RI limits</text>
+<rect x="208" y="74" width="178" height="200" rx="8" class="b"/><text x="222" y="100" class="h" font-size="15">DRP network</text><text x="222" y="120" class="q">Ranked shops, rate</text><text x="222" y="137" class="q">concessions, mandates</text><text x="222" y="172">State Farm Select</text><text x="222" y="189">Service; most US</text><text x="222" y="206">carriers</text>
+<rect x="396" y="74" width="178" height="200" rx="8" class="b"/><text x="410" y="100" class="h" font-size="15">Managed repair</text><text x="410" y="120" class="q">Carrier runs the</text><text x="410" y="137" class="q">process end to end</text><text x="410" y="172">Progressive Service</text><text x="410" y="189">Centers; GEICO Auto</text><text x="410" y="206">Repair Xpress</text>
+<rect x="584" y="74" width="178" height="200" rx="8" class="b"/><text x="598" y="100" class="h" font-size="15">Co-branded sites</text><text x="598" y="120" class="q">Partner shop dedicated</text><text x="598" y="137" class="q">to one insurer</text><text x="598" y="172">Admiral with Vella</text><text x="598" y="189">Group and Fix Auto</text><text x="598" y="206">UK</text>
+<rect x="772" y="74" width="183" height="200" rx="8" class="a"/><text x="786" y="100" class="h" font-size="15">Owned centres</text><text x="786" y="120" class="q">Insurer owns the</text><text x="786" y="137" class="q">bodyshops</text><text x="786" y="172">Direct Line Group</text><text x="786" y="189">(now Aviva): 47</text><text x="786" y="206">centres combined</text>
+<text x="34" y="256" class="q">More choice, less control</text><text x="786" y="256" class="q">Most data, most capital</text>
+</g></svg></div>
+
+<div class="models">
+<div class="model"><h4>Performance-ranked DRP with tech mandates</h4><div class="who">State Farm Select Service (US)</div><p>The shop locator ranks shops by Select Service performance, while customers stay free to choose any shop. <a href="https://www.statefarm.com/claims/resources/auto/find-an-auto-repair-shop">State Farm</a></p><p>Since April 2025, Select Service shops and staff appraisers must use the ADAS Map calibration tool, supplied by Opus IVS. <a href="https://b2b.statefarm.com/b2b-content/claim-services/calibration-program">State Farm B2B</a></p><p>Estimating moved from CCC-only to a CCC plus Mitchell option, phased in by state from late 2025. <a href="https://collisionweek.com/2025/09/08/state-farm-expands-estimating-platform-options-nationwide-select-service-network">CollisionWeek</a></p></div>
+<div class="model"><h4>Concierge / managed repair</h4><div class="who">Progressive, GEICO (US)</div><p>At Progressive Service Centers, Progressive takes full responsibility for managing the whole vehicle claim process. <a href="https://www.insurance-canada.ca/?p=36718">Insurance Canada</a></p><p>Under GEICO Auto Repair Xpress, a GEICO adjuster meets the customer at the shop, assesses the damage and oversees the repair. <a href="https://www.bodyshopbusiness.com/?p=5230">BodyShop Business</a></p><p>Progressive publishes network shop standards covering parts use, quality assurance and rework handling. <a href="https://www.progressive.com/vendorconduct/repair-standards/">Progressive</a></p></div>
+<div class="model"><h4>Owned repair centres</h4><div class="who">Direct Line Group / Aviva (UK)</div><p>Direct Line Group owns 23 repair centres and says they cut repair costs and produce data that informs pricing. <a href="https://www.directlinegroup.co.uk/en/who-we-are/group-profile.html">DLG</a></p><p>Its DLG Auto Services network repairs about 90,000 vehicles a year. <a href="https://directlinegroup.co.uk/en/brands/dlg-auto-services.html">DLG</a></p><p>After Aviva acquired DLG in July 2025, the combined group had nearly 20% of UK motor and 47 repair centres. <a href="https://collisionweek.com/2025/07/02/aviva-completes-5-billion-acquisition-direct-line-become-largest-auto-home-insurer-uk/">CollisionWeek</a></p></div>
+<div class="model"><h4>Co-branded partner centres</h4><div class="who">Admiral (UK)</div><p>Admiral opened a co-branded, EV-equipped repair centre in Manchester with The Vella Group, which also trials new technology for its wider network. <a href="https://www.admiralgroup.co.uk/news-releases/news-release-details/admiral-launches-new-co-branded-repair-centre-partnership-vella">Admiral</a></p><p>In 2026, Fix Auto UK's Daventry site became a dedicated Admiral facility, part of a wider rollout. <a href="https://collisionweek.com/2026/06/04/fix-auto-uk-admiral-insurance-designate-daventry-site-co-branded-repair-center/">CollisionWeek</a></p></div>
+<div class="model"><h4>Staff counsel at scale</h4><div class="who">Travelers (US)</div><p>Travelers runs its own staff counsel network: 37 law offices and 65 locations, with over 670 attorneys. <a href="https://www.travelers.com/claims/manage-claim/working-with-staff-counsel">Travelers</a></p><p>Auto liability and trucking are named specialties. <a href="https://www.travelers.com/claims/about/staff-counsel">Travelers</a></p></div>
+<div class="model"><h4>Platform-mediated (most carriers)</h4><div class="who">Mid-size and regional carriers</div><p>Rely on what platforms provide: estimating and DRP tools in CCC/Mitchell, rental portals, salvage auctions, IA/TPA firms and legal e-billing.</p><p>Each category is managed in its own tool with its own scorecard. Strong unit-price control, but no view of total cost of claim.</p></div>
+</div>
+
+<details><summary>Practice comparison: what leaders do vs the typical carrier</summary><div class="scroll">
+<table class="stack"><thead><tr><th>Practice</th><th>Leaders</th><th>Typical carrier</th><th>Gap the offering fills</th></tr></thead><tbody>
+<tr><td>Repair network</td><td>Ranked DRP, managed or owned centres, capability mandates (ADAS, EV)</td><td>DRP list with rate concessions</td><td>Capability-based routing and shop drift detection</td></tr>
+<tr><td>Calibration control</td><td>Carrier-mandated calibration identification tools</td><td>Pays calibrations as billed on supplements</td><td>Calibration-need prediction and evidence audit</td></tr>
+<tr><td>Estimating</td><td>Multi-platform, photo AI, straight-through for simple claims</td><td>One platform, desk review sample</td><td>Platform-neutral supplement analytics</td></tr>
+<tr><td>Defense</td><td>Large staff counsel plus outcome-managed panel</td><td>Panel by geography, hourly with guidelines</td><td>Case-mix adjusted attorney performance and ECA</td></tr>
+<tr><td>Legal bills</td><td>AI-assisted bill review, auto-approve small invoices</td><td>Rules-only review</td><td>Bill review linked to case outcomes</td></tr>
+<tr><td>Towing, storage, rental</td><td>Direct billing, rental tied to repair status</td><td>Invoices paid after negotiation</td><td>State fee-cap audit, storage-day alerts</td></tr>
+<tr><td>Recovery</td><td>Dedicated inbound and outbound subrogation teams</td><td>Contingency vendor, 100/0 liability habit</td><td>Recovery scoring at FNOL</td></tr>
+<tr><td>Governance</td><td>Central vendor teams, quarterly vendor reviews</td><td>Category owners in silos, annual RFPs</td><td>Claims VMO and one cross-category scorecard</td></tr>
+</tbody></table></div></div></details>
+</div></section>
+
+<section id="mechanics" class="band" data-g="overview"><div class="wrap">
+<h2>Vendor optimization moves indemnity first, then LAE</h2>
+<p class="take">Procurement asks what a vendor charges. Vendor optimization asks what the claim costs when that vendor touches it, and sometimes pays a higher rate to win a lower total.</p>
+<div>
+<div class="dia fit"><svg viewBox="0 0 640 330" role="img" aria-label="Driver tree from combined ratio to vendor levers">
+<text x="16" y="26" class="h" font-size="16">Where vendor levers land in the combined ratio</text>
+<path class="ln" d="M150 175H170V85H190M170 175H190M170 175V265H190"/>
+<path class="ln" d="M340 85H360M340 175H360M340 265H360"/>
+<rect x="16" y="147" width="134" height="56" rx="8" class="b"/><text x="83" y="171" text-anchor="middle" class="h" font-size="14">Combined ratio</text><text x="83" y="189" text-anchor="middle" class="q" font-size="12">loss + LAE + expense</text>
+<rect x="190" y="57" width="150" height="56" rx="8" class="a"/><text x="265" y="81" text-anchor="middle" class="h" font-size="14">Indemnity</text><text x="265" y="99" text-anchor="middle" class="q" font-size="12">loss ratio</text>
+<rect x="190" y="147" width="150" height="56" rx="8" class="b"/><text x="265" y="171" text-anchor="middle" class="h" font-size="14">ALAE (DCC)</text><text x="265" y="189" text-anchor="middle" class="q" font-size="12">coded to a claim</text>
+<rect x="190" y="237" width="150" height="56" rx="8" class="b"/><text x="265" y="261" text-anchor="middle" class="h" font-size="14">ULAE (A and O)</text><text x="265" y="279" text-anchor="middle" class="q" font-size="12">claims overhead</text>
+<g font-size="12.5"><rect x="360" y="45" width="266" height="80" rx="8" class="s"/><text x="372" y="66">Repair, supplements, parts, labor</text><text x="372" y="84">Rental, towing, storage days</text><text x="372" y="102">Total loss value, salvage proceeds</text><text x="372" y="120">BI settlement, minus recoveries</text>
+<rect x="360" y="141" width="266" height="68" rx="8" class="s"/><text x="372" y="162">Defense counsel fees and staffing</text><text x="372" y="180">IME, peer review, bill review fees</text><text x="372" y="198">Experts, e-discovery</text>
+<rect x="360" y="225" width="266" height="68" rx="8" class="s"/><text x="372" y="246">Independent adjuster fees</text><text x="372" y="264">Invoice handling, disputes</text><text x="372" y="282">Desk adjuster touch time</text></g>
+</svg></div>
+<div style="margin-top:18px">
+<ul class="k">
+<li><b>Statutory terms differ:</b> US Schedule P uses DCC and A&amp;O, not ALAE and ULAE. IA fees sit in A&amp;O even though they relate to a specific claim.</li>
+<li><b>Net vendor value</b> = indemnity avoided + internal LAE avoided − vendor fee ± retention effect. More bill review or SIU can raise LAE yet lower the combined ratio.</li>
+<li><b>Benchmarks:</b> all-lines LAE ratio 8.95 points in 2025 (S&amp;P statutory data); personal auto combined ratio about 92.7–94.4 in 2025; commercial auto projected at 104.3.</li>
+<li><b>Leakage:</b> the published range is 5–10% of claims paid. The often-quoted 7–15% is plausible for litigated auto injury claims but should be measured per category.</li>
+<li><b>Build vs buy:</b> staff for steady-state volume; flex the top 15–30% through managed partners; pre-negotiate CAT surge terms (indicative rule of thumb).</li>
+</ul>
+</div></div>
+<details><summary>How each vendor's cost is booked (statutory bucket)</summary><div class="scroll"><table class="stack"><thead><tr><th>Vendor spend</th><th>Bucket</th><th>How it moves the ratio</th></tr></thead><tbody>
+<tr><td>Repair, parts, labor, paint</td><td>Loss</td><td>Directly; supplements raise severity after the reserve is set</td></tr>
+<tr><td>Rental, towing, storage</td><td>Loss</td><td>Every extra day is pure severity</td></tr>
+<tr><td>Salvage proceeds</td><td>Reduces loss</td><td>Faster sale and higher proceeds cut net severity</td></tr>
+<tr><td>IA / appraiser, valuation fee</td><td>A&amp;O</td><td>Small fee; accuracy drives indemnity</td></tr>
+<tr><td>Defense counsel, IME, bill review</td><td>DCC</td><td>Fee spent to lower indemnity; must net positive</td></tr>
+<tr><td>Subrogation agency</td><td>Taken off the recovery (not LAE)</td><td>Contingency fee comes out of the money recovered; the net recovery reduces loss</td></tr>
+</tbody></table></div></div></details>
+</div></section>
+
+<section id="ecosystem" class="band" data-g="overview"><div class="wrap">
+<h2>Six vendor families, each with its own leakage pattern</h2>
+<p class="take">A simple claim touches 6–12 outside parties; a litigated injury claim with a total loss can touch 20 or more.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Family</th><th>Key sub-types</th><th>Usual fee model</th><th>Main leakage</th></tr></thead><tbody>
+<tr><td>Collision repair</td><td>DRP, MSO, independent, OEM-certified, PDR, glass, ADAS calibration, EV/HV specialists, parts</td><td>Negotiated labor rates, parts discounts</td><td>Supplements, calibration billing, labor-rate creep</td></tr>
+<tr><td>Mobility</td><td>Roadside, dispatch aggregators, light and heavy towing, storage yards, rental, UK credit hire</td><td>Per tow, per day, direct billing</td><td>Storage accrual, predatory fees, rental days</td></tr>
+<tr><td>Appraisal and total loss</td><td>Desk/field/CAT IA, photo AI, estimating platforms, valuation, salvage, title</td><td>Per assignment, SaaS, seller fees</td><td>Estimate accuracy, late total-loss calls, days to sale</td></tr>
+<tr><td>Legal</td><td>Panel and staff counsel, coverage/appellate, experts, e-discovery, mediation, ELM/LBR</td><td>Hourly with guidelines, flat fee by phase</td><td>Over-staffing, block billing, late evaluation</td></tr>
+<tr><td>Medical</td><td>Bill review, IME, peer review, nurse case managers, PBM, lien resolution</td><td>% of savings, per exam</td><td>Reversed savings, LOP-inflated specials</td></tr>
+<tr><td>SIU and recovery</td><td>Field SIU, surveillance, data vendors, subrogation agencies, Arbitration Forums</td><td>Hourly, contingency</td><td>Missed recoveries, unscored referrals</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:10px">Emerging categories: fleet dashcam data, gig and rideshare claims (up 96% to 10% of commercial auto claims in 2025), ADAS and EDR data forensics, crash-scene environmental cleanup.</p>
+</div></section>
+
+<section id="evolution" class="band" data-g="market"><div class="wrap">
+<h2>From the adjuster's Rolodex to early AI, while vendors consolidate</h2>
+<p class="take">Most carriers run a mix of eras 3 and 4, leaders are entering era 5, and meanwhile their suppliers (MSOs, IA firms, law firms) scale up with private equity money and gain bargaining power.</p>
+<div class="dia"><svg viewBox="0 0 1100 200" role="img" aria-label="Five eras of vendor management">
+<g font-size="13">
+<path d="M10 40H210L236 100L210 160H10Z" class="b"/><text x="26" y="68" class="h" font-size="14">Era 1: Rolodex</text><text x="26" y="90" class="q">Adjuster picks locally</text><text x="26" y="110">No benchmarks,</text><text x="26" y="128">favoritism risk</text><text x="26" y="188" class="q">Up to mid-1980s</text>
+<path d="M230 40H430L456 100L430 160H230L256 100Z" class="b"/><text x="268" y="68" class="h" font-size="14">Era 2: DRP networks</text><text x="268" y="90" class="q">Volume for rate</text><text x="268" y="110">Value not measured;</text><text x="268" y="128">supplements migrate</text><text x="268" y="188" class="q">Mid-1980s to 2000s</text>
+<path d="M450 40H650L676 100L650 160H450L476 100Z" class="b"/><text x="488" y="68" class="h" font-size="14">Era 3: Scorecards</text><text x="488" y="90" class="q">Tiering, e-billing</text><text x="488" y="110">Measures what is easy,</text><text x="488" y="128">lagging, siloed</text><text x="488" y="188" class="q">Late 1990s to 2010s</text>
+<path d="M670 40H870L896 100L870 160H670L696 100Z" class="b"/><text x="708" y="68" class="h" font-size="14">Era 4: Digital claims</text><text x="708" y="90" class="q">Photo, virtual appraisal</text><text x="708" y="110">COVID surge; touchless</text><text x="708" y="128">estimates from 2021</text><text x="708" y="188" class="q">About 2018 to 2022</text>
+<path d="M890 40H1090V160H890L916 100Z" class="a"/><text x="928" y="68" class="h" font-size="14">Era 5: AI and control</text><text x="928" y="90" class="q">GenAI bill review</text><text x="928" y="110">Carrier tool mandates;</text><text x="928" y="128">AI routing in pilots</text><text x="928" y="188" class="q">2023 to now</text>
+</g></svg></div>
+<p class="note" style="margin-top:8px">Eras overlap and dates are approximate; this is an analytical framework, not an industry standard. DRPs existed from the 1970s and grew fast in the late 1980s and 1990s; legal e-billing began in 1995 and the LEDES standard came in 1998; photo estimating took off from about 2018 and touchless estimating launched in 2021. Most carriers sit in eras 3–4 today; leaders are moving into era 5.</p>
+<h3>What changed in era 5 (2023 to now)</h3>
+<ul class="k">
+<li><b>AI rules arrive:</b> the NAIC adopted its AI model bulletin in December 2023, and it covers third-party AI used in claims. <a href="https://content.naic.org/index.php/article/naic-members-approve-model-bulletin-use-ai-insurers">NAIC</a></li>
+<li><b>Carriers mandate the tools vendors use:</b> State Farm required the ADAS Map calibration tool across Select Service from April 2025, and moved from a single estimating platform to CCC plus Mitchell. <a href="https://b2b.statefarm.com/b2b-content/claim-services/calibration-program">State Farm</a>, <a href="https://collisionweek.com/2025/09/08/state-farm-expands-estimating-platform-options-nationwide-select-service-network">CollisionWeek</a></li>
+<li><b>Insurers take more control of repair capacity:</b> Aviva bought Direct Line in July 2025 (47 repair centres combined); Admiral is rolling out co-branded centres. <a href="https://collisionweek.com/2025/07/02/aviva-completes-5-billion-acquisition-direct-line-become-largest-auto-home-insurer-uk/">CollisionWeek</a>, <a href="https://www.admiralgroup.co.uk/news-releases/news-release-details/admiral-launches-new-co-branded-repair-centre-partnership-vella">Admiral</a></li>
+<li><b>Vendors scale up too:</b> Boyd/Gerber bought Joe Hudson's in 2025, creating a 1,301-shop operator; more than 130 PE firms are active in collision repair. <a href="https://fenderbender.com/55361827">FenderBender</a></li>
+<li><b>AI moves into spend review:</b> AI-assisted legal bill review (Wolters Kluwer BillAnalyzer, Milliman Datalytics-Defense) and AI tools beyond photo estimating from CCC. <a href="https://www.milliman.com/en/insight/ai-vs-manual-automated-legal-billing">Milliman</a></li>
+<li><b>Tort reform changes the legal vendor game:</b> Florida HB 837 (2023) cut litigation about 30%. <a href="https://www.sedgwick.com/?p=34188">Sedgwick</a></li>
+<li><b>Still emerging:</b> AI that picks the best vendor for each claim and closed-loop scoring are mostly pilots, which is the whitespace for this offering.</li>
+</ul>
+<div class="two" style="margin-top:18px">
+<div><h3>Market structure, 2025–26</h3><ul class="k">
+<li>The largest MSOs run about 4,019 locations: 13.3% of shops but about 31.7% of revenue.</li>
+<li>Boyd/Gerber bought Joe Hudson's, creating a 1,301-shop operator; more than 130 PE firms and over $9B have entered collision repair since 2023.</li>
+<li>IA/TPA firms are consolidating under PE ownership (Sedgwick was valued at $13.2B in 2024).</li>
+<li>CCC, Mitchell and Solera act as near-utilities; touchless estimating was still only about 4% of claims in 2025.</li></ul></div>
+<div><h3>Forces reshaping the chain</h3><ul class="k">
+<li>Fewer, more severe claims: personal auto claim volume 31.6M in 2025, down 8% from the 2022 peak.</li>
+<li>Total losses at a record 23.1%; vehicles 7–12 years old make up about 41% of total loss valuations.</li>
+<li>EV repair premium narrowing: $5,684 vs $4,955 ICE in Q2 2026.</li>
+<li>Tort reform (Florida HB 837) cut litigation about 30%; labor-rate fights between shops and insurers escalating.</li></ul></div>
+</div>
+<details><summary>Technology stack and integration gaps</summary><div class="scroll"><table class="stack"><thead><tr><th>Layer</th><th>Typical systems</th><th>Common gap</th></tr></thead><tbody>
+<tr><td>Core claims</td><td>Guidewire ClaimCenter, Duck Creek, Sapiens</td><td>Vendor ID inconsistent; outcome not linked to vendor</td></tr>
+<tr><td>Estimating</td><td>CCC ONE, Mitchell, Audatex (CIECA BMS)</td><td>Supplement lines not stored in core, only totals</td></tr>
+<tr><td>Vendor hubs</td><td>Enterprise ARMS, Copart/IAA APIs, IA portals</td><td>No single vendor master across categories</td></tr>
+<tr><td>Legal ELM</td><td>TyMetrix 360, CounselLink, Serengeti (LEDES/UTBMS)</td><td>Invoices not joined to outcome vs reserve</td></tr>
+<tr><td>Medical</td><td>Bill review engines, IME schedulers</td><td>Savings measured at invoice, not settlement</td></tr>
+</tbody></table></div></div></details>
+</div></section>
+
+<section id="contracts" class="band"><div class="wrap">
+<h2>Pay for the outcome, not the activity</h2>
+<p class="take">Pick vendors on capability (ADAS, EV, venue, capacity), then use fee models that reward lower total cost and faster closure.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Model</th><th>Best for</th><th>Strength</th><th>Gaming risk</th></tr></thead><tbody>
+<tr><td>Flat fee / tiered rate card</td><td>IA, PDR, routine litigation phases</td><td>Predictable</td><td>Effort minimised; tier inflation</td></tr>
+<tr><td>T&amp;M with caps</td><td>Collision labor, counsel hourly</td><td>Familiar</td><td>Rewards hours</td></tr>
+<tr><td>Prevailing-rate settlement</td><td>Non-DRP repairs</td><td>Regulatory basis</td><td>Surveys litigated</td></tr>
+<tr><td>Blended rate</td><td>Panel counsel, MSO deals</td><td>Removes staffing arbitrage</td><td>Senior-heavy work</td></tr>
+<tr><td>Contingency / % of savings</td><td>Bill review, subrogation, salvage</td><td>Pays for results</td><td>Cherry-picking, reversals</td></tr>
+<tr><td>Gainsharing, bonus–malus</td><td>MSO, IA, panel enterprise deals</td><td>Shared incentive</td><td>Baseline disputes</td></tr>
+<tr><td>Preferred-tier routing</td><td>DRP, IA, counsel</td><td>Cheap, strong motivator</td><td>Only works if enforced</td></tr>
+<tr><td>CAT capacity reservation</td><td>CAT IA, PDR</td><td>Secures scarce capacity</td><td>Paid in quiet years</td></tr>
+</tbody></table></div>
+<details><summary>Selection criteria and contract terms to standardise</summary><div>
+<ul class="k" style="margin-top:6px">
+<li><b>Selection:</b> drive-time capacity, I-CAR/OEM certifications, ADAS and EV readiness, solvency (PE leverage), SOC 2 and privacy, licensing, AI governance of the vendor's own models, integration readiness.</li>
+<li><b>Collision:</b> labor rates by category, paint and materials cap, parts hierarchy, supplement approval thresholds, calibration before/after reports, key-to-key targets, data rights to estimate lines.</li>
+<li><b>Towing/storage:</b> per-mile and per-day caps, free-storage window, release on demand, photos at pickup.</li>
+<li><b>Counsel:</b> no block billing, 0.1-hour increments, staffing per case type, budget at assignment, early case assessment within 30–60 days.</li>
+<li><b>Medical and subrogation:</b> savings net of reversals with clawback; no cherry-picking; closure-time SLAs.</li>
+<li><b>All:</b> audit rights, data portability, AI disclosure, termination for persistent underperformance.</li></ul></div></details>
+</div></section>
+
+<section id="kpis" class="band" data-g="contracts"><div class="wrap">
+<h2>Score vendors on the iron triangle, adjusted for case mix</h2>
+<p class="take">The best vendors get the hardest claims, so raw averages make them look worst. Compare each vendor's actual cost with the expected cost for the same claim mix.</p>
+<div>
+<div class="dia fit"><svg viewBox="-100 0 760 330" role="img" aria-label="Iron triangle of vendor performance">
+<polygon points="280,40 470,260 90,260" class="a"/>
+<g font-size="13"><circle cx="280" cy="40" r="7" fill="#ff2e7e"/><circle cx="470" cy="260" r="7" fill="#ff2e7e"/><circle cx="90" cy="260" r="7" fill="#ff2e7e"/>
+<text x="280" y="22" text-anchor="middle" class="h" font-size="15">Cost: severity + vendor fees</text>
+<text x="482" y="252" class="h" font-size="15">Speed</text><text x="482" y="270" class="q">cycle time</text>
+<text x="78" y="252" text-anchor="end" class="h" font-size="15">Quality, CX</text><text x="78" y="270" text-anchor="end" class="q">rework, CSAT</text>
+<text x="280" y="170" text-anchor="middle" class="h" font-size="15">Overall vendor score</text><text x="280" y="190" text-anchor="middle" class="q">adjusted for case mix</text>
+<rect x="90" y="286" width="380" height="32" rx="6" class="s"/><text x="280" y="307" text-anchor="middle">Base: compliance and capacity</text></g>
+</svg></div>
+<div class="models" style="margin-top:18px">
+<div class="model"><h4>Cost: severity + vendor fees</h4><div class="who">Top corner: the money</div><p><b>Severity</b> is the average amount paid out per claim (indemnity): the repair bill, rental and storage days, a total-loss payout or a BI settlement. <b>Vendor fees</b> are what the vendor itself charges (LAE): an IA fee, legal fees, a bill-review fee.</p><p><b>Measured by:</b> severity vs expected, supplement delta %, defense spend per suit, net bill-review savings.</p><p><b>Example:</b> a shop averages $5,200 per repair where similar claims should cost $4,800, so it runs 8% above expected.</p></div>
+<div class="model"><h4>Speed</h4><div class="who">Right corner: cycle time</div><p>How long the vendor takes. Every extra day adds rental and storage cost and raises the chance the customer complains or calls a lawyer.</p><p><b>Measured by:</b> assignment-to-inspection hours, key-to-key repair days, suit-to-resolution days, invoice-to-payment days.</p><p><b>Example:</b> 12 key-to-key days where 9 is expected adds about 3 rental days to every claim.</p></div>
+<div class="model"><h4>Quality and CX</h4><div class="who">Left corner: right first time</div><p>Whether the work is correct and the customer is satisfied. Cheap and fast means little if the car comes back or the case goes badly.</p><p><b>Measured by:</b> re-inspection pass rate, comeback (rework) rate, outcome vs reserve for lawyers, CSAT and complaints.</p><p><b>Example:</b> a 6% comeback rate against a 2% network average means rework and unhappy customers.</p></div>
+<div class="model"><h4>Overall vendor score</h4><div class="who">Centre: the balance of all three</div><p>One score combining cost, speed and quality, compared with what is <b>expected for the same mix of claims</b> (vehicle age, damage, venue, injury type). This stops vendors who get harder claims from looking worse.</p><p><b>Example:</b> 0.95 means the vendor delivers 5% better than expected for its mix; above 1.0 means worse.</p></div>
+<div class="model"><h4>Base: compliance and capacity</h4><div class="who">The floor, not a trade-off</div><p>Minimum conditions to be used at all: licences, certifications (I-CAR, OEM), data security, legal rules followed, and enough capacity to accept work, including CAT surges.</p><p>A failure here takes the vendor out of routing, however good its scores.</p></div>
+<div class="model"><h4>Fairness for small vendors</h4><div class="who">Credibility weighting</div><p>A vendor with only a handful of claims is pulled towards the network average until it has enough volume, so one bad or lucky month does not decide its tier.</p></div>
+</div>
+<p class="note">Dollar and percentage examples are illustrative.</p>
+</div>
+<details><summary>Scorecard by vendor type, benchmarks and tiering rules</summary><div class="scroll">
+<table class="stack"><thead><tr><th>Vendor</th><th>Cost</th><th>Speed</th><th>Quality</th><th>Weights (illustrative)</th></tr></thead><tbody>
+<tr><td>Body shops</td><td>Severity vs expected, supplement delta</td><td>Key-to-key days</td><td>Re-inspection, comebacks, calibration proof</td><td>40 / 25 / 25 / CX 10</td></tr>
+<tr><td>Independent adjusters</td><td>Estimate-to-final variance</td><td>Hours to inspection</td><td>Audit score, total-loss accuracy</td><td>Accuracy 40, speed 30</td></tr>
+<tr><td>Defense counsel</td><td>Cost per suit, staffing mix</td><td>Suit-to-resolution</td><td>Outcome vs expected value</td><td>Outcome 50, cost 25</td></tr>
+<tr><td>Tow, storage, rental</td><td>Rate compliance, storage days</td><td>Release turnaround</td><td>Invoice accuracy</td><td>Cost 40, speed 40</td></tr>
+<tr><td>Medical audit</td><td>Net savings per $ fee</td><td>Review turnaround</td><td>Reversal rate</td><td>Net savings 50</td></tr>
+</tbody></table>
+<table><thead><tr><th>Benchmark</th><th class="r">Value</th></tr></thead><tbody>
+<tr><td>Average total cost of repair (through Q3 2025)</td><td class="r">$4,768</td></tr>
+<tr><td>DRP appraisals with a scan / calibration (Q1 2025)</td><td class="r">87% / 32%</td></tr>
+<tr><td>DRP calibrations first on a supplement</td><td class="r">56.5%</td></tr>
+<tr><td>Non-drivable rental length (Q3 2025)</td><td class="r">21.2 days</td></tr>
+<tr><td>J.D. Power auto claims satisfaction (2025)</td><td class="r">700 / 1,000</td></tr>
+</tbody></table>
+<p class="note">Tiers: preferred (top quartile, more volume), standard, watch (bottom quartile, improvement plan), probation (volume cap, full pre-pay review), exit (managed offboarding).</p>
+</div></details>
+</div></section>
+
+<section id="friction" class="band" data-g="friction"><div class="wrap">
+<h2>Leakage hides in the seams between vendors</h2>
+<p class="take">One party writes the estimate, another bills the calibration, a third extends the rental, and nobody owns the total. Each hand-off is a place where days and dollars leak.</p>
+<div class="dia"><svg viewBox="0 0 980 230" role="img" aria-label="Leakage points along the physical damage chain">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-size="13" style="color:var(--mute)">
+<rect x="10" y="40" width="150" height="54" rx="8" class="b"/><text x="85" y="72" text-anchor="middle" class="h" font-size="14">Tow and storage</text>
+<rect x="205" y="40" width="150" height="54" rx="8" class="b"/><text x="280" y="72" text-anchor="middle" class="h" font-size="14">Estimate</text>
+<rect x="400" y="40" width="150" height="54" rx="8" class="b"/><text x="475" y="72" text-anchor="middle" class="h" font-size="14">Supplement</text>
+<rect x="595" y="40" width="150" height="54" rx="8" class="b"/><text x="670" y="72" text-anchor="middle" class="h" font-size="14">Calibration sublet</text>
+<rect x="790" y="40" width="180" height="54" rx="8" class="b"/><text x="880" y="72" text-anchor="middle" class="h" font-size="14">Rental and payment</text>
+<path class="ln" d="M160 67H203M355 67H398M550 67H593M745 67H788" marker-end="url(#ar2)"/>
+<path class="al" d="M85 94V128M280 94V128M475 94V128M670 94V128M880 94V128"/>
+<circle cx="85" cy="136" r="6" fill="#ff2e7e"/><circle cx="280" cy="136" r="6" fill="#ff2e7e"/><circle cx="475" cy="136" r="6" fill="#ff2e7e"/><circle cx="670" cy="136" r="6" fill="#ff2e7e"/><circle cx="880" cy="136" r="6" fill="#ff2e7e"/>
+<text x="85" y="164" text-anchor="middle">Uncapped fees,</text><text x="85" y="182" text-anchor="middle">storage accrues</text>
+<text x="280" y="164" text-anchor="middle">Missed damage,</text><text x="280" y="182" text-anchor="middle">late total-loss call</text>
+<text x="475" y="164" text-anchor="middle">Phantom or</text><text x="475" y="182" text-anchor="middle">included operations</text>
+<text x="670" y="164" text-anchor="middle">Not required,</text><text x="670" y="182" text-anchor="middle">no report, markup</text>
+<text x="880" y="164" text-anchor="middle">Days after repair,</text><text x="880" y="182" text-anchor="middle">duplicate payment</text>
+<text x="10" y="24" class="h" font-size="15" style="fill:var(--ink)">Leakage points on one physical damage claim</text>
+</g></svg></div>
+<div class="two" style="margin-top:16px">
+<div><h3>Regulatory limits</h3><ul class="k">
+<li><b>Anti-steering:</b> most states bar forcing a DRP; North Carolina also bars discouraging the chosen shop.</li>
+<li><b>Prevailing labor rates:</b> rate surveys litigated (a NY appeals court revived a suit in 2026); Massachusetts stuck at $40 since 1988.</li>
+<li><b>Bad faith and prompt pay:</b> aggressive cuts can become extra-contractual exposure.</li>
+<li><b>NAIC AI bulletin:</b> adopted by about 24 states plus DC; covers third-party AI used for routing and bill review.</li>
+<li><b>Towing:</b> only about half of states cap non-consensual fees; FL, NC, IN tightened rules in 2024–25.</li></ul></div>
+<div><h3>Routing, billing and payment breakdowns</h3><ul class="k">
+<li>Adjuster habit and kickback risk; no recorded override reasons.</li>
+<li>ADAS/EV claims sent to under-equipped shops; double tows.</li>
+<li>Legal: block billing, vague entries, partner time on routine tasks, wrong UTBMS codes.</li>
+<li>Medical: upcoding, unbundling, LOP-financed specials.</li>
+<li>Manual PDF invoices, slow approvals, labor-rate standoffs; good vendors leave slow-paying carriers.</li>
+<li>The 100/0 liability habit means subrogation is never pursued.</li></ul></div>
+</div>
+</div></section>
+
+<section id="example" class="band" data-g="friction"><div class="wrap">
+<div class="jr" id="journey" style="margin-top:0">
+<h2>Follow one crash: 18 outside firms, three cost buckets, and nobody owns the total</h2>
+<p class="jsc" style="margin-top:14px">🚦 <b>The crash:</b> Alex, our customer, rear-ends Jordan at a red light. Alex’s car is written off, Jordan’s car is repaired, and Jordan’s neck injury turns into a lawsuit. One claim splits into three threads, and each thread hires its own vendors.</p>
+<div class="jf" id="jf" role="group" aria-label="Show steps"></div>
+<div class="jleg"><span><i class="lkd" aria-hidden="true">⚠</i>Leak point: where money or days slip at this step. Click the step to see how.</span><span><i class="dsh" aria-hidden="true"></i>Dashed outline: not a vendor (an extra bill or the payment itself)</span><span><i class="dsh fd" aria-hidden="true"></i>Faded: a vendor not used on this claim</span></div>
+<div class="jscroll"><div class="jgrid" id="jg"></div></div>
+<div class="jp" id="jp" aria-live="polite"></div>
+<div class="jsum" id="js"></div>
+<div id="jcb"></div>
+<p class="take">Vendor fees (ALAE and ULAE) are about $19k of this $86k claim, yet vendors steer most of the $67k paid out: the tow, storage, repair, rental, salvage price and the settlement itself. That is why vendor optimization judges each vendor on total cost of claim, not on its own fee.</p>
+<p class="note">Illustrative example built from typical steps; amounts are rounded and are not benchmarks. ULAE shows outside fees only; the insurer’s own adjusters’ time is extra. Hover any step for a summary; click it for the detail. ⚠ marks a leak point, linked to the gaps later on this page.</p>
+</div>
+</div></section>
+
+<section id="counsel" class="band" data-g="contracts"><div class="wrap">
+<h2>Judge lawyers on outcome vs expected value, not hourly rate</h2>
+<p class="take">Paid BI severity rose 10.3% in a year and 32% over four years. Resolving a case 5% below expected value saves far more than a 10% rate cut.</p>
+<div class="two">
+<div class="dia"><svg viewBox="0 0 600 320" role="img" aria-label="Suit allocation between staff, panel and specialist counsel">
+<text x="16" y="26" class="h" font-size="16">Allocate suits by segment, not by geography</text>
+<rect x="16" y="130" width="150" height="62" rx="8" class="a"/><text x="91" y="156" text-anchor="middle" class="h" font-size="14">New suit</text><text x="91" y="176" text-anchor="middle" class="q" font-size="12">scored at intake</text>
+<path class="ln" d="M166 161H190V75H220M190 161H220M190 161V247H220"/>
+<g font-size="12.5"><rect x="220" y="45" width="364" height="62" rx="8" class="b"/><text x="234" y="69" class="h" font-size="14">Staff counsel</text><text x="234" y="89" class="q">High volume, soft tissue, PIP, UM/UIM, subrogation</text>
+<rect x="220" y="131" width="364" height="62" rx="8" class="b"/><text x="234" y="155" class="h" font-size="14">Panel counsel on outcome scorecard</text><text x="234" y="175" class="q">Serious injury, trucking, high-verdict venues</text>
+<rect x="220" y="217" width="364" height="62" rx="8" class="b"/><text x="234" y="241" class="h" font-size="14">Specialist / independent counsel</text><text x="234" y="261" class="q">Coverage conflicts, appeals, catastrophic loss</text></g>
+<text x="16" y="306" class="q" font-size="12">Intake features: injury, venue, plaintiff firm, limits, liability, coverage</text>
+</svg></div>
+<div><ul class="k">
+<li><b>Staff counsel</b> usually runs one attorney per case; panel firms often staff a partner plus an associate. Panel rates run about 15–50% below counsel chosen by the insured.</li>
+<li><b>Measure:</b> total cost vs case-mix expected, outcome vs initial reserve, ECA accuracy and timeliness, suit-to-close days, dispositive motion wins, staffing mix, billing compliance.</li>
+<li><b>Bill review:</b> UTBMS phases L100–L500 plus activity codes; rules flag block billing, rate and staffing breaches; AI reads narratives. 96.6% of audit savings come from invoices over $1,000, so auto-approve the small ones.</li>
+<li><b>Whitespace:</b> join phase spend to outcomes so guidelines say where spend pays, rather than blanket caps.</li></ul></div>
+</div>
+<details><summary>Alternative fee arrangements for auto defense</summary><div class="scroll"><table class="stack"><thead><tr><th>AFA</th><th>Mechanics</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Flat fee per phase</td><td>Fixed fee for assessment, pleadings, discovery</td><td>High-volume soft tissue and PIP</td></tr>
+<tr><td>Flat fee per case, trial carve-out</td><td>All-in fee; trial billed separately</td><td>Mid-severity BI</td></tr>
+<tr><td>Blended hourly rate</td><td>One rate across timekeepers</td><td>Removing staffing arbitrage</td></tr>
+<tr><td>Success fee / holdback</td><td>Part of fee tied to resolution under target</td><td>Cases with clear early evaluation</td></tr>
+<tr><td>Portfolio pricing</td><td>Annual fee for a case volume in a venue</td><td>Large panel relationships</td></tr>
+</tbody></table></div></div></details>
+</div></section>
+
+<section id="governance" class="band" data-g="contracts"><div class="wrap">
+<h2>A Claims Vendor Management Office makes the analytics stick</h2>
+<p class="take">Recommended hybrid: a Claims VMO owns strategy, scorecards and routing; Procurement runs RFPs and contract terms; regional teams own relationships.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Cadence</th><th>Forum</th><th>Content</th></tr></thead><tbody>
+<tr><td>Per claim</td><td>Workflow alerts</td><td>Pre-payment flags, supplement approval, storage and rental alerts</td></tr>
+<tr><td>Monthly</td><td>Performance review</td><td>Scorecards, watch list, top leakage items</td></tr>
+<tr><td>Quarterly</td><td>QBRs and calibration sessions</td><td>Joint scorecard, root causes, adjusters and vendors grading the same files</td></tr>
+<tr><td>Semi-annual</td><td>Closed-file audits</td><td>Sampled leakage measured in dollars by category</td></tr>
+<tr><td>Annual</td><td>Category strategy</td><td>Fee models, RFPs, network design, CAT capacity contracts</td></tr>
+</tbody></table></div>
+<details><summary>Operating models, adoption tactics and maturity levels</summary><div>
+<ul class="k" style="margin-top:6px">
+<li><b>Models:</b> centralised VMO (single view, enterprise leverage), decentralised regional (local knowledge, inconsistent rates), procurement-led (contract discipline, optimises unit price), hybrid (recommended).</li>
+<li><b>Adjuster adoption:</b> show the top three vendors with reasons, one-click accept, override with a reason code, total cost of claim on adjuster scorecards, monthly override review.</li>
+<li><b>Maturity:</b> 1 ad hoc, 2 contracted, 3 measured, 4 optimised, 5 adaptive (closed-loop AI). Most carriers are at 2–3 for physical damage and 2 for injury-side vendors.</li></ul></div></details>
+</div></section>
+
+<section id="ai" class="band"><div class="wrap">
+<h2>Whitespace: one data layer across every vendor category</h2>
+<p class="take">Carriers control unit prices well, but almost no one links vendor spend to the final claim outcome, scores vendors fairly, or stops leakage before payment. Those gaps, not missing tools, are the whitespace.</p>
+<h3>Gap heat map: where carriers are strong, partial or missing</h3>
+<div class="gkey"><span><i style="background:var(--soft)"></i>Strong: common practice</span><span><i style="background:color-mix(in srgb,var(--acc) 22%,var(--card))"></i>Partial: some carriers, or manual</span><span><i style="background:var(--acc)"></i>Gap: rarely done</span></div>
+<div class="scroll"><table class="gm"><thead><tr><th></th><th>Unit-price control</th><th>Invoice audit</th><th>Case-mix scoring</th><th>Linked to claim outcome</th><th>Smart routing</th><th>Cross-category view</th></tr></thead><tbody><tr><td class="c">Collision repair</td><td class="S">Strong</td><td class="S">Strong</td><td class="P">Partial</td><td class="P">Partial</td><td class="P">Partial</td><td class="G">Gap</td></tr><tr><td class="c">Towing and storage</td><td class="P">Partial</td><td class="G">Gap</td><td class="G">Gap</td><td class="G">Gap</td><td class="P">Partial</td><td class="G">Gap</td></tr><tr><td class="c">Rental</td><td class="S">Strong</td><td class="P">Partial</td><td class="G">Gap</td><td class="P">Partial</td><td class="S">Strong</td><td class="G">Gap</td></tr><tr><td class="c">Appraisal and total loss</td><td class="S">Strong</td><td class="P">Partial</td><td class="G">Gap</td><td class="P">Partial</td><td class="P">Partial</td><td class="G">Gap</td></tr><tr><td class="c">Legal / defense</td><td class="S">Strong</td><td class="S">Strong</td><td class="G">Gap</td><td class="G">Gap</td><td class="P">Partial</td><td class="G">Gap</td></tr><tr><td class="c">Medical review</td><td class="S">Strong</td><td class="S">Strong</td><td class="P">Partial</td><td class="G">Gap</td><td class="P">Partial</td><td class="G">Gap</td></tr><tr><td class="c">Subrogation</td><td class="P">Partial</td><td class="P">Partial</td><td class="G">Gap</td><td class="P">Partial</td><td class="G">Gap</td><td class="G">Gap</td></tr></tbody></table></div>
+<p class="note">Hover or tap any cell to see why it is rated that way. Assessment from this research across typical US and UK carriers; validate per carrier in the diagnostic.</p>
+<h3>The nine gaps</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Gap</th><th>What we see today</th><th>Why it costs money</th></tr></thead><tbody><tr><td><span class="gid">G1</span> <b>No single vendor identity or data foundation</b></td><td>Vendor IDs differ across core claims, estimating, legal e-billing and payments; supplement lines and invoices are not stored against the claim.</td><td>Spend cannot be attributed to a vendor, so scorecards undercount and no one sees total cost per claim.</td></tr><tr><td><span class="gid">G2</span> <b>Scorecards measure unit price, not total cost, and ignore case mix</b></td><td>Vendors are ranked on rates and raw averages; MSO billing playbooks raise severity even when labor rates hold.</td><td>The best vendors (who get the hardest claims) look worst; costly vendors keep their volume.</td></tr><tr><td><span class="gid">G3</span> <b>Leakage is found after payment</b></td><td>Closed-file audits sample a small share of files after the money is paid; 56.5% of DRP calibrations first appear on a supplement.</td><td>Overpayments are rarely recovered; supplements and phantom lines go through by default.</td></tr><tr><td><span class="gid">G4</span> <b>Vendors are chosen by habit, not capability</b></td><td>ADAS/EV claims go to under-equipped shops; suits are assigned by geography; total-loss calls come late (non-drivable total loss frequency 52.5% in H1 2026).</td><td>Double tows, sublets, extra rental days, and lawyers mismatched to the case.</td></tr><tr><td><span class="gid">G5</span> <b>Legal and medical savings are measured at the invoice, not the outcome</b></td><td>Bill-review and legal bill cuts are counted when made, even if reversed; firm performance is not compared with the expected value of the case; BI severity +10.3% in a year.</td><td>Reported savings overstate value; the biggest lever, indemnity, is unmanaged.</td></tr><tr><td><span class="gid">G6</span> <b>No one owns the hand-offs between vendors</b></td><td>Rental still 15.9 days (Q4 2025) vs 12.8 in 2019; storage accrues while a claim waits; tow fees are uncapped in about half the states.</td><td>Time leakage: every idle day is paid as severity.</td></tr><tr><td><span class="gid">G7</span> <b>Recoveries are missed</b></td><td>The 100/0 liability habit means files never reach subrogation; subrogation vendor closure rates range from 20% to 90%; about 80 minutes of manual review per file.</td><td>Recoverable dollars are written off; inbound demands are paid unchallenged.</td></tr><tr><td><span class="gid">G8</span> <b>Carriers lack data parity with consolidated vendors</b></td><td>The largest MSOs hold about 31.7% of revenue and see every carrier's rates and approval patterns; carriers see only their own.</td><td>Weaker position in rate talks; no evidence for defensible labor rates.</td></tr><tr><td><span class="gid">G9</span> <b>AI governance is not built into vendor tools</b></td><td>The NAIC AI bulletin covers third-party AI; photo AI, bill review and fraud tools are often black boxes to the carrier.</td><td>Regulatory and bad-faith exposure, and AI that cannot be scaled safely.</td></tr></tbody></table></div>
+<h3>How the offering closes them</h3>
+<p>One data foundation (G1) feeds four engines at decision time; each use case below lists the gap it closes.</p>
+<div class="dia"><svg viewBox="0 0 980 420" role="img" aria-label="Closed-loop vendor optimization architecture">
+<defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff2e7e"/></marker></defs>
+<g font-size="12.5">
+<text x="60" y="24" class="h" font-size="15">Outcomes loop back to re-score vendors and retrain routing</text>
+<rect x="60" y="40" width="205" height="50" rx="8" class="b"/><text x="162" y="62" text-anchor="middle" class="h" font-size="13.5">Core claims</text><text x="162" y="80" text-anchor="middle" class="q">Guidewire, Duck Creek</text>
+<rect x="285" y="40" width="205" height="50" rx="8" class="b"/><text x="387" y="62" text-anchor="middle" class="h" font-size="13.5">Estimates, photos</text><text x="387" y="80" text-anchor="middle" class="q">CCC, Mitchell, Solera</text>
+<rect x="510" y="40" width="205" height="50" rx="8" class="b"/><text x="612" y="62" text-anchor="middle" class="h" font-size="13.5">Vendor invoices</text><text x="612" y="80" text-anchor="middle" class="q">Shop, tow, LEDES, medical</text>
+<rect x="735" y="40" width="205" height="50" rx="8" class="b"/><text x="837" y="62" text-anchor="middle" class="h" font-size="13.5">External data</text><text x="837" y="80" text-anchor="middle" class="q">Telematics, venue, ISO</text>
+<path class="ln" d="M162 90V112M387 90V112M612 90V112M837 90V112M162 166V188M387 166V188M612 166V188M837 166V188M162 254V276M387 254V276M612 254V276M837 254V276M162 326V348M387 326V348M612 326V348M837 326V348"/>
+<rect x="60" y="112" width="880" height="54" rx="8" class="a"/><text x="500" y="136" text-anchor="middle" class="h" font-size="14">Vendor, claim and outcome data foundation</text><text x="500" y="155" text-anchor="middle">One vendor ID across systems; every line item joined to the claim outcome and reserve</text>
+<rect x="60" y="188" width="205" height="66" rx="8" class="b"/><text x="162" y="210" text-anchor="middle" class="h" font-size="13.5">Next-best vendor</text><text x="162" y="228" text-anchor="middle" class="q">Route each claim to the</text><text x="162" y="244" text-anchor="middle" class="q">lowest expected total cost</text>
+<rect x="285" y="188" width="205" height="66" rx="8" class="b"/><text x="387" y="210" text-anchor="middle" class="h" font-size="13.5">Pre-payment audit</text><text x="387" y="228" text-anchor="middle" class="q">Rules + ML + LLM on</text><text x="387" y="244" text-anchor="middle" class="q">invoices and supplements</text>
+<rect x="510" y="188" width="205" height="66" rx="8" class="b"/><text x="612" y="210" text-anchor="middle" class="h" font-size="13.5">Vendor risk score</text><text x="612" y="228" text-anchor="middle" class="q">Drift, anomalies,</text><text x="612" y="244" text-anchor="middle" class="q">distress, fraud rings</text>
+<rect x="735" y="188" width="205" height="66" rx="8" class="b"/><text x="837" y="210" text-anchor="middle" class="h" font-size="13.5">Network capacity</text><text x="837" y="228" text-anchor="middle" class="q">Footprint, CAT surge,</text><text x="837" y="244" text-anchor="middle" class="q">rate-card evidence</text>
+<rect x="60" y="276" width="205" height="50" rx="8" class="b"/><text x="162" y="298" text-anchor="middle" class="h" font-size="13.5">Assign at FNOL</text><text x="162" y="316" text-anchor="middle" class="q">Top 3 with reasons</text>
+<rect x="285" y="276" width="205" height="50" rx="8" class="b"/><text x="387" y="298" text-anchor="middle" class="h" font-size="13.5">Pay, adjust, hold</text><text x="387" y="316" text-anchor="middle" class="q">With reason codes</text>
+<rect x="510" y="276" width="205" height="50" rx="8" class="b"/><text x="612" y="298" text-anchor="middle" class="h" font-size="13.5">Tier and QBR</text><text x="612" y="316" text-anchor="middle" class="q">Watch, probation, exit</text>
+<rect x="735" y="276" width="205" height="50" rx="8" class="b"/><text x="837" y="298" text-anchor="middle" class="h" font-size="13.5">Contracts and rates</text><text x="837" y="316" text-anchor="middle" class="q">CAT capacity deals</text>
+<rect x="60" y="348" width="880" height="50" rx="8" class="b"/><text x="500" y="370" text-anchor="middle" class="h" font-size="13.5">Outcomes captured per claim</text><text x="500" y="388" text-anchor="middle" class="q">Severity, LAE, cycle days, CSAT, outcome vs reserve; also feed reserving and pricing</text>
+<path class="al" d="M60 373H30V139H56" marker-end="url(#ar3)"/>
+</g></svg></div>
+<details open><summary>Use-case catalogue (15 use cases)</summary><div class="scroll"><table class="stack"><thead><tr><th>Use case</th><th>Decision point</th><th>KPI moved</th><th>Complexity</th><th>Closes</th></tr></thead><tbody>
+<tr><td>Next-best-vendor routing (uplift models, constrained assignment)</td><td>FNOL / assignment</td><td>Severity, cycle time, CSAT</td><td>High</td><td class="gid">G4</td></tr>
+<tr><td>Supplement and calibration prediction (VIN ADAS content, photos)</td><td>Estimate creation</td><td>Supplement ratio, rental days</td><td>Medium</td><td class="gid">G3</td></tr>
+<tr><td>Early total-loss prediction</td><td>FNOL</td><td>Storage, rental, salvage proceeds</td><td>Medium</td><td class="gid">G4, G6</td></tr>
+<tr><td>AI pre-payment invoice and supplement audit</td><td>Before payment</td><td>Leakage caught, auto-approve rate</td><td>Medium</td><td class="gid">G3</td></tr>
+<tr><td>Towing and storage audit (state fee-cap library)</td><td>Before payment</td><td>Tow and storage cost</td><td>Low</td><td class="gid">G3, G6</td></tr>
+<tr><td>Rental-to-repair reconciliation</td><td>Daily</td><td>Rental length</td><td>Low</td><td class="gid">G6</td></tr>
+<tr><td>Vendor risk and drift scoring (e.g. after an MSO acquisition)</td><td>Weekly</td><td>Leakage, vendor exits</td><td>Medium</td><td class="gid">G2, G8</td></tr>
+<tr><td>Counsel selection and early case assessment model</td><td>Suit assignment</td><td>Indemnity vs expected</td><td>High</td><td class="gid">G4, G5</td></tr>
+<tr><td>Legal bill AI linked to outcomes</td><td>Invoice review</td><td>DCC, compliance</td><td>Medium</td><td class="gid">G5</td></tr>
+<tr><td>Medical net-savings analytics</td><td>Monthly</td><td>Net medical savings</td><td>Medium</td><td class="gid">G5</td></tr>
+<tr><td>Subrogation and inbound-demand propensity</td><td>FNOL, pre-close</td><td>Recovery % of paid</td><td>Low–Medium</td><td class="gid">G7</td></tr>
+<tr><td>Network and CAT capacity optimisation</td><td>Quarterly, pre-CAT</td><td>Capacity, cycle time, rates</td><td>Medium</td><td class="gid">G8</td></tr>
+<tr><td>Contract intelligence (LLM extraction of rate cards and SLAs)</td><td>Onboarding</td><td>Audit coverage</td><td>Low</td><td class="gid">G1</td></tr>
+<tr><td>QBR and negotiation pack generator (GenAI)</td><td>Quarterly</td><td>A&amp;O effort</td><td>Low</td><td class="gid">G2</td></tr>
+<tr><td>Credit hire capture and GTA analytics (UK)</td><td>FNOL</td><td>Credit hire spend</td><td>Medium</td><td class="gid">G6</td></tr>
+</tbody></table></div></div></details>
+<p class="note" style="margin-top:12px">Data foundation closes G1. Governance built in (closes G9): model inventory, explainability, human review thresholds, fairness tests (no geography proxies), vendor AI clauses, and an audit trail for market conduct exams.</p>
+</div></section>
+
+<section id="roadmap" class="band"><div class="wrap">
+<h2>Quick wins fund the platform; AI routing comes last</h2>
+<p class="take">For an illustrative carrier with $1B of auto paid losses: about $21–43M a year after realization haircuts, roughly 1.5–3 points of combined ratio, with payback in 9–18 months. All figures are indicative.</p>
+<div class="dia"><svg viewBox="0 0 980 250" role="img" aria-label="Three-phase roadmap with two gates">
+<g font-size="13">
+<rect x="10" y="20" width="290" height="160" rx="8" class="a"/><text x="26" y="46" class="h" font-size="16">Quick wins</text><text x="26" y="66" class="q">Months 0 to 6</text><text x="26" y="94">Vendor spend cube and master</text><text x="26" y="114">Closed-file leakage study</text><text x="26" y="134">Tow, storage and rental rules</text><text x="26" y="154">LBR tightening; subrogation sweep</text>
+<rect x="345" y="20" width="290" height="160" rx="8" class="b"/><text x="361" y="46" class="h" font-size="16">Medium-term</text><text x="361" y="66" class="q">Months 6 to 18</text><text x="361" y="94">Claims VMO and scorecards</text><text x="361" y="114">Case-mix adjusted tiering</text><text x="361" y="134">Pre-payment AI invoice audit</text><text x="361" y="154">Counsel outcome analytics</text>
+<rect x="680" y="20" width="290" height="160" rx="8" class="b"/><text x="696" y="46" class="h" font-size="16">Transformational</text><text x="696" y="66" class="q">Months 18 to 36</text><text x="696" y="94">Next-best-vendor routing</text><text x="696" y="114">Real-time vendor risk scoring</text><text x="696" y="134">Network and CAT capacity model</text><text x="696" y="154">Gainsharing; loop into reserving</text>
+<polygon points="322,88 336,100 322,112 308,100" class="s"/><polygon points="657,88 671,100 657,112 643,100" class="s"/>
+<line x1="322" y1="112" x2="322" y2="200" class="ln" stroke-dasharray="3 3"/><line x1="657" y1="112" x2="657" y2="200" class="ln" stroke-dasharray="3 3"/>
+<text x="322" y="218" text-anchor="middle" class="h">Gate 1: baseline signed off</text><text x="322" y="236" text-anchor="middle" class="q">by Finance and Actuarial</text>
+<text x="657" y="218" text-anchor="middle" class="h">Gate 2: models pass AI review</text><text x="657" y="236" text-anchor="middle" class="q">and A/B savings proven</text>
+</g></svg></div>
+<h3>Gross annual benefit by lever, low to high ($M, indicative)</h3>
+<div class="bars" id="bars"></div>
+<p class="note" style="margin-top:10px">Investment: diagnostic $0.5–1M; build $6–12M over three years; run cost $2–4M a year. A 65% realization factor covers overlap between levers, slower adoption and regulatory limits.</p>
+</div></section>
+
+<section id="bonus" class="band" data-g="roadmap"><div class="wrap">
+<h2>Angles that can set the offering apart</h2>
+<div class="models">
+<div class="model"><h4>MSO acquisition drift</h4><p>Shops bought by MSOs tend to adopt the MSO billing playbook. Tracking supplement behaviour before and after is cheap and high-signal.</p></div>
+<div class="model"><h4>Vendor CX triggers lawsuits</h4><p>Slow rentals and disputed valuations push claimants to attorneys. Link vendor delays to later representation.</p></div>
+<div class="model"><h4>Defensible labor-rate evidence</h4><p>Compute paid-rate evidence from claims data and document the method, cutting leakage and legal exposure.</p></div>
+<div class="model"><h4>Payment speed as currency</h4><p>Offer same-day payment in exchange for rate or SLA concessions.</p></div>
+<div class="model"><h4>EV and OEM chains</h4><p>Battery quarantine storage, battery repair vs replace, OEM-certified capacity maps. Renegotiate EV premiums as the cost gap narrows.</p></div>
+<div class="model"><h4>Cross-carrier benchmark</h4><p>An anonymised consortium gives carriers the data parity MSOs and national law firms already have.</p></div>
+<div class="model"><h4>Fraud rings across vendors</h4><p>Shops, tow yards, clinics and law firms that recur together form detectable networks.</p></div>
+<div class="model"><h4>Reinsurer co-investment</h4><p>Reinsurers carry the social inflation tail and may co-fund counsel analytics and early case assessment.</p></div>
+</div>
+<h3>Offering packaging</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Component</th><th>Duration</th><th>Commercial model</th></tr></thead><tbody>
+<tr><td>Vendor leakage diagnostic: spend cube, closed-file study, maturity, business case</td><td>8–10 weeks</td><td>Fixed fee</td></tr>
+<tr><td>Operating model and contract redesign: VMO, scorecards, fee models</td><td>3–6 months</td><td>Fixed fee plus milestones</td></tr>
+<tr><td>Accelerators: data model, state fee-cap library, UTBMS and estimate rule packs, Guidewire and Duck Creek adapters</td><td>Reusable</td><td>Licence or included</td></tr>
+<tr><td>AI engines: routing, pre-pay audit, risk scoring, capacity, counsel analytics</td><td>6–18 months</td><td>Build plus run fee, optional gainshare</td></tr>
+<tr><td>Managed vendor performance service</td><td>Ongoing</td><td>Subscription or gainshare</td></tr>
+</tbody></table></div>
+</div></section>
+
+<footer id="sources" class="band"><div class="wrap">
+<h2>Sources</h2>
+<ul>
+<li><a href="https://www.cccis.com/news-and-insights/posts/ccc-crash-course-2026-report-finds-higher-severity-and-record-total-loss-frequency">CCC Crash Course 2026</a></li>
+<li>S&amp;P Global Market Intelligence: US P&amp;C industry statutory data, Underwriting &amp; Investment Exhibit Part 3, 2025 (outside claim services in LAE)</li>
+<li><a href="https://www.tdi.texas.gov/reports/pc/documents/2025ieereport.pdf">NAIC 2025 Insurance Expense Exhibit (Texas Department of Insurance)</a></li>
+<li><a href="https://www.insurancebusinessmag.com/us/news/auto-motor/calibration-costs-are-reshaping-auto-physical-damage-claims-588069.aspx">Insurance Business: calibration costs</a></li>
+<li><a href="https://www.repairerdrivennews.com/2025/09/10/focus-advisors-mid-year-review-consolidation-continues-with-private-equity-firms-most-aggressive/">RDN: Focus Advisors MSO review</a></li>
+<li><a href="https://fenderbender.com/55361827">FenderBender: 2025 deal activity</a></li>
+<li><a href="https://www.autorentalnews.com/news/us-collision-related-rental-length-of-rental-declined-modestly-in-q4-2025">Auto Rental News: Enterprise LOR Q4 2025</a></li>
+<li><a href="https://www.insurancejournal.com/news/national/2026/01/07/853351.htm">Insurance Journal / S&amp;P: auto outlook</a></li>
+<li><a href="https://www.insurancejournal.com/news/national/2025/11/26/849215.htm">Insurance Journal: Q3 2025 LAE ratio</a></li>
+<li><a href="https://www.hyland.com/-/media/Project/Hyland/HylandV2DotCom/pdfs/nuxeo_insurance_brief_claims-leakage.pdf?sc_lang=en">Hyland / PwC: claims leakage</a></li>
+<li><a href="https://www.verisk.com/company/newsroom/insurance-risk-paradox-claims-volume-declined-but-risk-is-more-elevated-and-concentrated-new-verisk-report-finds/">Verisk: 2025 claims trends</a></li>
+<li><a href="https://www.carriermanagement.com/news/2026/08/21/291266.htm">Carrier Management / Mitchell: EV severity</a></li>
+<li><a href="https://www.statefarm.com/claims/resources/auto/find-an-auto-repair-shop">State Farm: Select Service</a></li>
+<li><a href="https://b2b.statefarm.com/b2b-content/claim-services/calibration-program">State Farm: ADAS calibration program</a></li>
+<li><a href="https://collisionweek.com/2025/09/08/state-farm-expands-estimating-platform-options-nationwide-select-service-network">CollisionWeek: State Farm dual platform</a></li>
+<li><a href="https://www.insurance-canada.ca/?p=36718">Insurance Canada: Progressive Service Centers</a></li>
+<li><a href="https://www.bodyshopbusiness.com/?p=5230">BodyShop Business: GEICO Auto Repair Xpress</a></li>
+<li><a href="https://www.directlinegroup.co.uk/en/who-we-are/group-profile.html">Direct Line Group profile</a></li>
+<li><a href="https://collisionweek.com/2025/07/02/aviva-completes-5-billion-acquisition-direct-line-become-largest-auto-home-insurer-uk/">CollisionWeek: Aviva acquires DLG</a></li>
+<li><a href="https://www.admiralgroup.co.uk/news-releases/news-release-details/admiral-launches-new-co-branded-repair-centre-partnership-vella">Admiral: co-branded repair centre</a></li>
+<li><a href="https://www.travelers.com/claims/manage-claim/working-with-staff-counsel">Travelers: staff counsel</a></li>
+<li><a href="https://www.milliman.com/en/insight/ai-vs-manual-automated-legal-billing">Milliman: AI legal bill review</a></li>
+<li><a href="https://www.irmi.com/articles/expert-commentary/the-measure-of-reasonable-defense-costs-in-independent-counsel-situations">IRMI: panel counsel rates</a></li>
+<li><a href="https://www.fenwick.com/insights/publications/tracking-the-evolution-of-ai-insurance-regulation">Fenwick: AI insurance regulation</a></li>
+<li><a href="https://www.repairerdrivennews.com/2026/10/08/supreme-court-revives-claim-underpayment-suit-against-state-farm-questions-prevailing-rate-survey/">RDN: prevailing-rate ruling</a></li>
+<li><a href="https://www.sedgwick.com/?p=34188">Sedgwick: tort reform results</a></li>
+</ul>
+<p class="note" style="color:inherit;opacity:.8">As of 9 December 2026. Full module-by-module reference: <a href="https://claude.ai/artifact/Fy94hzakmkanbL1xCJboFg">Deep Research Blueprint doc</a>.</p>
+</div></footer>
+
+<script>
+{
+const levers=[["Repairable PD severity",8,16],["Subrogation uplift",5,10],["BI indemnity via counsel",3.5,10.5],["Defense counsel (DCC)",4.8,9],["Towing and storage",2.5,5],["A&O efficiency",2.5,5],["Salvage proceeds",1.5,4.5],["Rental days",2.4,3.6],["Medical net savings",1.6,3.2]];
+const max=16;
+const row=(n,lo,hi,cls)=>`<div class="bar ${cls||''}"><span>${n}</span><div class="track"><div class="lo" style="width:${lo/max*100}%"></div><div class="rng" style="left:${lo/max*100}%;width:${(hi-lo)/max*100}%"></div></div><span class="v">${lo.toFixed(1)}–${hi.toFixed(1)}</span></div>`;
+const tl=levers.reduce((s,l)=>s+l[1],0),th=levers.reduce((s,l)=>s+l[2],0);
+const links=[...document.querySelectorAll('nav.toc a')];
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(e.target.dataset.g||e.target.id)));}})},{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('#top,section[id],footer[id]').forEach(x=>io.observe(x));
+const el=document.getElementById('bars');
+el.innerHTML=levers.map(l=>row(l[0],l[1],l[2])).join('')+`<div class="bar tot"><span>Total gross</span><span></span><span class="v">${tl.toFixed(1)}–${th.toFixed(1)}</span></div><div class="bar tot"><span>After 65% realization</span><span></span><span class="v">${(tl*.65).toFixed(1)}–${(th*.65).toFixed(1)}</span></div>`;
+}
+</script>
+<script>
+{
+const W=[
+["DRP agreements fix labour rates, parts discounts and paint caps.","Estimates run through estimating-platform rules and desk review before payment.","Shops are ranked on raw averages (severity, cycle time); few adjust for vehicle age, damage or ADAS content.","Severity is tracked per shop, but supplements, rework and re-inspections are rarely joined back to the final claim cost.","Shop locators rank DRP shops, but assignment rarely weighs ADAS or EV capability or expected total cost.","Repair, rental and towing are managed in separate tools, so a slow shop's extra rental days never show on its scorecard."],
+["Consensual tows are contracted, but police-ordered tows are priced by the tower; only about half of states cap those fees.","Tow and storage invoices are usually paid after negotiation, not checked against state fee caps before payment.","Towers are rarely scored at all beyond complaints.","Storage days that accrue while a claim waits are not linked back to the tower, the appraiser or the adjuster.","Dispatch platforms route consensual tows; police-ordered tows sit outside carrier control.","Storage days depend on appraisal and total-loss decisions made by other teams with other tools."],
+["National rental contracts set the daily rate, with direct billing.","Daily rates are billed correctly, but extra days after the repair is finished are often not challenged.","Rental length is not compared with what is expected for that repair type.","Rental systems track length of rental but rarely tie it to the repair shop's key-to-key time.","Direct-bill programmes route rentals through one or two providers automatically.","Rental days are set by repair speed, which is managed in a different tool by a different team."],
+["Independent adjuster and appraiser fees follow agreed fee schedules per assignment.","Fees are checked against the schedule; estimate accuracy is reviewed only on a sample of files.","Firms are compared on raw estimate-to-final variance, without adjusting for claim complexity.","Some carriers track supplements after an estimate; few link a late total-loss call to the storage and rental it caused.","Work is assigned by territory and capacity, not by each firm's accuracy record.","A late total-loss call drives storage, rental and salvage costs that are booked and managed elsewhere."],
+["Panel rates and billing guidelines are widely used.","Legal e-billing and bill review against guidelines are standard practice.","Firms are judged on rates and billing compliance, not on the expected value of the cases they get.","Invoices are not joined to the case outcome versus reserve, so a cheap firm that settles high still looks good.","Suits are assigned by geography and panel lists more than by case type and each firm's results.","Legal spend is not viewed together with medical review, IMEs and the final settlement on the same claim."],
+["Bill review against fee schedules and networks is standard.","Line-by-line medical bill review is routine.","Some vendors benchmark by injury type; most report raw savings.","Savings are counted at the invoice, even when later reversed or paid anyway in the settlement.","IME and nurse referrals follow rules or habit, not the predicted value of the referral.","Medical savings are not netted against legal cost and the final settlement."],
+["Contingency fee rates are contracted, but recovery effort varies widely between vendors.","Recoveries are reconciled, but missed recovery opportunities are rarely audited.","Vendors are compared on raw closure rates (about 20% to 90%) without adjusting for the files they get.","Recovered dollars are tracked but not linked back to the liability decision made at first notice.","The 100/0 liability habit means many recoverable files never reach subrogation.","Recovery potential is not considered when repair, tow and salvage vendors are chosen."]
+];
+document.querySelectorAll('table.gm tbody tr').forEach((tr,i)=>{[...tr.querySelectorAll('td:not(.c)')].forEach((td,j)=>{if(W[i]&&W[i][j]){td.dataset.tip=td.textContent.trim()+': '+W[i][j];td.tabIndex=0;}});});
+}
+</script>
+<div id="tip" role="tooltip"></div>
+<script>
+{
+const G={
+"MSO":"Multi-Shop Operator: a company that owns many collision repair shops (e.g. Caliber, Gerber).",
+"DRP":"Direct Repair Program: an insurer's network of approved shops that repair at agreed rates and standards.",
+"LAE":"Loss Adjustment Expense: the cost of investigating and settling claims, on top of the claim payment itself.",
+"ALAE":"Allocated LAE: claim-handling cost tied to one specific claim, such as defense lawyer fees.",
+"ULAE":"Unallocated LAE: general claims overhead not tied to one claim, such as staff and systems.",
+"DCC":"Defense and Cost Containment: US statutory name for claim-specific costs like defense and medical review.",
+"A&O":"Adjusting and Other: US statutory name for other claim costs, including independent adjuster fees.",
+"ADAS":"Advanced Driver Assistance Systems: cameras, radar and sensors (e.g. auto braking) that need calibration after a repair.",
+"EV":"Electric Vehicle.",
+"BEV":"Battery Electric Vehicle: a fully electric car.",
+"ICE":"Internal Combustion Engine: a petrol or diesel vehicle.",
+"HV":"High Voltage: the battery and power system of an electric vehicle.",
+"BI":"Bodily Injury: liability cover for injuries caused to other people.",
+"PD":"Property or Physical Damage: damage to vehicles and property.",
+"PIP":"Personal Injury Protection: no-fault cover for the insured's own medical costs and lost wages.",
+"UM/UIM":"Uninsured / Underinsured Motorist: cover when the at-fault driver has no or too little insurance.",
+"MedPay":"Medical Payments coverage: pays medical bills regardless of fault.",
+"IA":"Independent Adjuster: an outside firm or person hired to inspect damage and estimate claims.",
+"IAA":"Insurance Auto Auctions: a major US salvage auction company.",
+"TPA":"Third-Party Administrator: an outside firm that handles claims on an insurer's behalf.",
+"CAT":"Catastrophe: a large event (hurricane, hail) that causes a sudden surge of claims.",
+"PDR":"Paintless Dent Repair: pushing out dents without repainting, common after hail.",
+"FNOL":"First Notice of Loss: the first report of a claim to the insurer.",
+"SIU":"Special Investigation Unit: the insurer's fraud investigation team.",
+"OSINT":"Open-Source Intelligence: public data (social media, records) used in investigations.",
+"IME":"Independent Medical Examination: an exam by a doctor chosen by the insurer.",
+"CM":"Case Manager: a nurse who coordinates an injured person's treatment.",
+"PBM":"Pharmacy Benefit Manager: manages prescription drug costs and networks.",
+"LOP":"Letter of Protection: a doctor treats now and is paid later from the settlement, which can inflate bills.",
+"LOR":"Length of Rental: the number of rental car days on a claim.",
+"ACV":"Actual Cash Value: the vehicle's market value just before the loss.",
+"OEM":"Original Equipment Manufacturer: the carmaker, or its genuine parts and repair procedures.",
+"I-CAR":"Inter-Industry Conference on Auto Collision Repair: the training and certification body for repairers.",
+"CCC":"CCC Intelligent Solutions: a major US provider of estimating and claims software.",
+"CIECA":"Collision Industry Electronic Commerce Association: sets data standards for estimates and repair messages.",
+"BMS":"Business Message Suite: CIECA's standard format for exchanging estimate data.",
+"ELM":"Enterprise Legal Management: software for managing legal matters and law-firm invoices.",
+"LBR":"Legal Bill Review: checking law-firm invoices against the insurer's billing guidelines.",
+"UTBMS":"Uniform Task-Based Management System: standard codes describing each task on a legal invoice.",
+"LEDES":"Legal Electronic Data Exchange Standard: the electronic invoice format for legal bills.",
+"ECA":"Early Case Assessment: the lawyer's early estimate of a lawsuit's value and strategy.",
+"AFA":"Alternative Fee Arrangement: law-firm pricing other than hourly, such as flat or success fees.",
+"ADR":"Alternative Dispute Resolution: mediation or arbitration instead of a court trial.",
+"GTA":"General Terms of Agreement: UK voluntary protocol between insurers and credit hire firms on hire rates.",
+"CHO":"Credit Hire Organisation: UK firm that gives non-fault drivers a replacement car on credit and bills the at-fault insurer.",
+"NAIC":"National Association of Insurance Commissioners: the body of US state insurance regulators.",
+"SOC 2":"Service Organization Control 2: an audit of a vendor's security and data controls.",
+"SLA":"Service Level Agreement: agreed performance targets, such as turnaround times.",
+"QBR":"Quarterly Business Review: a regular performance meeting with a vendor.",
+"VMO":"Vendor Management Office: the central team that owns vendor strategy, scorecards and contracts.",
+"RACI":"Responsible, Accountable, Consulted, Informed: a chart of who does what in a decision.",
+"RFP":"Request for Proposal: a formal tender to select vendors.",
+"KPI":"Key Performance Indicator: a measure used to track performance.",
+"CSAT":"Customer Satisfaction score.",
+"NPS":"Net Promoter Score: how likely customers are to recommend the company.",
+"CX":"Customer Experience.",
+"ROI":"Return on Investment.",
+"PE":"Private Equity: investment firms that buy and consolidate companies.",
+"STP":"Straight-Through Processing: handled automatically with no human touch.",
+"API":"Application Programming Interface: a system-to-system connection.",
+"AI":"Artificial Intelligence.",
+"GenAI":"Generative AI: AI that writes text or reads documents, such as large language models.",
+"ML":"Machine Learning: models that learn patterns from historical data.",
+"LLM":"Large Language Model: AI that reads and writes text, e.g. to check invoice narratives.",
+"EDR":"Event Data Recorder: the car's crash data 'black box'.",
+"VIN":"Vehicle Identification Number: identifies the exact make, model and equipment.",
+"T&M":"Time and Materials: paying for hours worked plus materials used.",
+"ISO":"Verisk ISO ClaimSearch: a shared claims database used to spot fraud and prior claims.",
+"DOI":"Department of Insurance: a US state insurance regulator.",
+"HB":"House Bill: a state law proposal; Florida HB 837 (2023) was a major tort reform.",
+"A/B":"A/B test: comparing a test group with a control group to prove savings.",
+"DLG":"Direct Line Group: UK motor insurer, bought by Aviva in 2025.",
+"LEDES/UTBMS":"LEDES is the legal e-invoice format; UTBMS are the standard task codes used in it.",
+"MA":"Massachusetts.","RI":"Rhode Island.","FL":"Florida.","NC":"North Carolina.",
+"US":"United States.","UK":"United Kingdom.","ESG":"Environmental, Social and Governance.","DEI":"Diversity, Equity and Inclusion.",
+"GLBA":"Gramm-Leach-Bliley Act: US law on protecting financial customer data.","HIPAA":"US law protecting health information.",
+"CPT":"Current Procedural Terminology: medical billing codes."
+};
+const keys=Object.keys(G).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\\/&]/g,'\\$&'));
+const re=new RegExp('(?<![\\w-])('+keys.join('|')+')(s?)(?![\\w])','g');
+const def=t=>G[t];
+const skip=new Set(['SCRIPT','STYLE','ABBR','TITLE','NAV','TEXTAREA']);
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode(n){let p=n.parentElement;while(p){if(skip.has(p.tagName)||p.closest('svg')||p.id==='tip')return NodeFilter.FILTER_REJECT;p=p.parentElement===document.body?null:p.parentElement;}re.lastIndex=0;return re.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+for(const n of nodes){const t=n.nodeValue;const f=document.createDocumentFragment();let last=0;re.lastIndex=0;let m;while((m=re.exec(t))){f.append(t.slice(last,m.index));const a=document.createElement('abbr');a.className='g';a.tabIndex=0;a.dataset.tip=m[1]+': '+def(m[1]);a.textContent=m[0];f.append(a);last=m.index+m[0].length;}f.append(t.slice(last));n.replaceWith(f);}
+for(const tx of document.querySelectorAll('svg text')){const t=tx.textContent;re.lastIndex=0;const found=[];let m;while((m=re.exec(t))){if(!found.includes(m[1]))found.push(m[1]);}if(found.length){const ti=document.createElementNS('http://www.w3.org/2000/svg','title');ti.textContent=found.map(k=>k+': '+def(k)).join('\n');tx.appendChild(ti);tx.classList.add('gt');}}
+const tip=document.getElementById('tip');
+const show=e=>{const a=e.target.closest&&e.target.closest('abbr.g,td[data-tip],.vn[data-tip]');if(!a)return;tip.textContent=a.dataset.tip;const r=a.getBoundingClientRect();tip.classList.add('show');const w=tip.offsetWidth,h=tip.offsetHeight;let x=Math.min(Math.max(8,r.left),window.innerWidth-w-8);let y=r.bottom+8;if(y+h>window.innerHeight-8)y=r.top-h-8;tip.style.left=x+'px';tip.style.top=y+'px';};
+const hide=e=>{if(e.target.closest&&e.target.closest('abbr.g,td[data-tip],.vn[data-tip]'))tip.classList.remove('show');};
+document.addEventListener('mouseover',show);document.addEventListener('mouseout',hide);
+document.addEventListener('focusin',show);document.addEventListener('focusout',hide);
+window.addEventListener('scroll',()=>tip.classList.remove('show'),{passive:true});
+}
+</script>
+<script>
+{
+const B={ind:"Indemnity",al:"ALAE",ul:"ULAE"};
+const L=[["🧾","The claim","reported once, handled by many"],["🚙","Alex’s car","our customer · written off"],["🚗","Jordan’s car","other driver · repaired"],["🤕","Jordan’s injury","neck and back · hires a lawyer"]];
+const P=[["Day 0","First notice"],["Days 1–7","Assess the damage"],["Days 2–20","Repair and rental"],["Days 6–60","Settle the written-off car"],["Days 10–200","Treat and review the injury"],["Days 120–400","Defend and settle"]];
+const N=[
+{l:0,p:0,e:"📱",n:"Telematics crash alert",k:["ul"],cs:{},ct:"Per-policy subscription, not billed per claim",w:"Alex’s phone app detects the impact at 8:12 am and alerts the insurer. The claim is open before Alex calls.",x:""},
+{l:0,p:0,e:"☎️",n:"FNOL call centre",k:["ul"],cs:{ul:40},ct:"$40 per call handled",w:"An outsourced team takes the report: two cars, and the other driver says her neck hurts.",x:"The injury is noted but not scored for lawyer risk, so the file joins a standard queue instead of going to an injury specialist on day 0.",g:"G4"},
+{l:1,p:0,e:"🚨",n:"Police-ordered tow",k:["ind"],cs:{ind:350},ct:"$350",w:"Alex’s car can’t be driven, so police call the next tow company on their rotation list.",x:"On a police-ordered tow the tower sets the price; only about half of states cap those fees.",g:"G6"},
+{l:1,p:1,e:"🅿️",n:"Storage yard",k:["ind"],cs:{ind:1350},ct:"18 days × $75",w:"The car waits at the tow yard, first for an inspection, then for the total-loss decision, then for pickup.",x:"Storage is charged for every day the claim waits, and nobody owns those days.",g:"G6"},
+{l:1,p:1,e:"📷",n:"Field appraiser",k:["ul"],cs:{ul:250},ct:"$250 per assignment",w:"An independent appraiser inspects the car on day 5 and finds it is not worth repairing.",x:"The total-loss call comes on day 6. Crash data at first notice could have flagged it on day 0 and saved storage days.",g:"G4"},
+{l:1,p:3,e:"💰",n:"Valuation service",k:["ul","ind"],cs:{ul:35,ind:15500},ct:"Fee $35 · payout $15,500 (value less $500 deductible)",w:"Prices Alex’s car from similar cars for sale. The fee is ULAE; the value it sets is paid to Alex as indemnity.",x:"If Alex disputes the value, the car sits longer and the file stays open.",g:"G6"},
+{l:1,p:3,e:"📄",n:"Title and lien service",k:["ind"],cs:{ind:75},ct:"$75 fee, taken off the salvage money",w:"Pays off Alex’s car loan, collects the signed title and files for a salvage title with the state. The loan payoff is part of the claim payment; the service fee comes off the salvage money.",x:"Waiting on the lender and the state can take weeks, and the car cannot be sold until it is done.",g:"G6"},
+{l:1,p:3,e:"🔨",n:"Salvage auction",k:["ind"],cs:{ind:-3200},ct:"Sale brings back $3,200",w:"Sells the wreck online to rebuilders, recyclers and exporters. The money reduces the claim cost.",x:"A late title means a later sale and, often, a lower price.",g:"G6"},
+{l:2,p:1,e:"🔧",n:"Network repair shop",k:["ind"],cs:{ind:4800},ct:"$4,800 estimate",w:"Jordan drives to a shop in the insurer’s network, recently bought by a large repair chain. It writes the estimate and does the repair.",x:""},
+{l:2,p:2,e:"➕",n:"Supplement",k:["ind"],v:false,vt:"Not a new vendor: an extra bill from the same shop",cs:{ind:1450},ct:"+$1,450 after teardown",w:"With the bumper off, the shop finds more damage and sends an extra bill on top of the estimate.",x:"A desk adjuster approves it in minutes. Most calibrations first appear on a supplement like this one, after the reserve is set.",g:"G3"},
+{l:2,p:2,e:"🎯",n:"ADAS calibration",k:["ind"],cs:{ind:650},ct:"$650 sublet",w:"A specialist recalibrates the front camera and radar that run automatic braking.",x:"No before-and-after report is asked for, and the sublet carries a markup.",g:"G3"},
+{l:2,p:2,e:"🔩",n:"Parts supplier",k:["ind"],cs:{},ct:"Inside the repair bill",w:"Supplies a new bumper, sensor bracket and headlamp; the estimate calls for new carmaker parts.",x:""},
+{l:2,p:2,e:"🔑",n:"Rental car",k:["ind"],cs:{ind:855},ct:"19 days × $45",w:"Jordan drives a rental while the car is repaired; the rental company bills the insurer directly.",x:"The car was ready on day 17 but the rental ran to day 19: two days nobody challenges.",g:"G6"},
+{l:3,p:4,e:"🩺",n:"Medical bill review",k:["al"],cs:{al:600},ct:"$600 fee",w:"Checks Jordan’s physiotherapy and scan bills against fee schedules.",x:"It reports savings at the invoice, but the same bills come back in the lawyer’s settlement demand.",g:"G5"},
+{l:3,p:4,e:"👩‍⚕️",n:"Independent medical exam",k:["al"],cs:{al:1500},ct:"$1,500",w:"A doctor chosen by the insurer examines Jordan’s injury.",x:"Ordered by habit in month 4, not because anyone expected it to change the outcome.",g:"G5"},
+{l:3,p:4,e:"🕵️",n:"SIU review",k:["ul"],cs:{ul:1000},ct:"$1,000",w:"Jordan’s clinic has appeared on other claims, so an outside investigator reviews it.",x:"The same clinic, tow yard and law firm keep appearing together, but each vendor type is checked on its own.",g:"G1"},
+{l:3,p:5,e:"⚖️",n:"Defence counsel",k:["al"],cs:{al:14000},ct:"$14,000",w:"Jordan sues Alex, and a panel law firm defends Alex.",x:"The firm was picked by geography; a partner and an associate both bill on a soft-tissue case, and the firm is judged on hourly rate, not result.",g:"G4"},
+{l:3,p:5,e:"🧮",n:"Legal bill review",k:["al"],cs:{al:300},ct:"$300",w:"Checks the law firm’s invoices against billing guidelines.",x:"Invoices are cut line by line, but never compared with the case outcome against its reserve.",g:"G5"},
+{l:3,p:5,e:"🤝",n:"Mediator",k:["al"],cs:{al:1200},ct:"$1,200",w:"Brings both sides together, and the case settles on day 380.",x:""},
+{l:3,p:5,e:"💵",n:"Injury settlement",k:["ind"],v:false,vt:"Not a vendor: the claim payment itself",cs:{ind:45000},ct:"$45,000",w:"Paid to Jordan for medical bills, lost wages and pain. This is the claim payment, not a vendor fee.",x:""},
+{l:0,p:5,e:"↩️",n:"Subrogation",k:["ind"],v:false,gh:true,vt:"A vendor not used on this claim",cs:{},ct:"Not used: our driver was at fault",w:"Alex was at fault, so there is nothing to recover. Had Jordan been at fault, a recovery vendor would claim the payout back from Jordan’s insurer.",x:"Many files never get checked for recovery, because adjusters assume 100/0 liability by habit.",g:"G7"}
+];
+const S=["Phone app detects the crash and alerts the insurer","Takes the crash report by phone","Tows Alex’s car from the scene","Holds the car while the claim waits","Inspects the car and says: write it off","Sets the car’s value, so Alex can be paid","Clears the car loan and transfers ownership","Sells the wreck; the money comes back","Writes the estimate and repairs the car","Extra bill for damage found after teardown","Resets the camera and radar for auto braking","Supplies the bumper, bracket and headlamp","Jordan’s car while it is in the shop","Checks Jordan’s medical bills","The insurer’s doctor examines Jordan","Checks the clinic for fraud","Defends Alex in Jordan’s lawsuit","Checks the law firm’s invoices","Helps both sides agree a settlement","Paid to Jordan for the injury","Recovers money when the other driver is at fault (not here)"];
+const q=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const fmt=v=>(v<0?"−$":"$")+Math.abs(v).toLocaleString("en-US");
+const tipOf=n=>n.n+" · "+n.k.map(k=>B[k]).join(" + ")+" · "+n.ct+(n.x?" · ⚠ leak point":"")+" · click for detail";
+const node=(n,i)=>'<button type="button" class="vn '+n.k[0]+(n.v===false?" ev":"")+(n.gh?" gh":"")+'" data-i="'+i+'" data-k="'+n.k.join(" ")+'" data-x="'+(n.x?1:0)+'" data-tip="'+q(tipOf(n))+'" style="--d:'+(i*40)+'ms"><span class="e" aria-hidden="true">'+n.e+'</span><span class="t"><span class="ph">'+P[n.p][0]+" · </span>"+n.n+'<span class="nt">'+(S[i]||"")+'</span><span class="mk">'+n.k.map(k=>'<i class="pill '+k+'">'+B[k]+"</i>").join("")+"</span></span>"+(n.x?'<span class="lk" aria-label="leak point">⚠</span>':"")+"</button>";
+const jg=document.getElementById("jg"),jp=document.getElementById("jp"),jf=document.getElementById("jf");
+if(jg&&jp&&jf){
+let h='<div class="jh j0"><b>Thread</b>who or what</div>'+P.map(p=>'<div class="jh"><b>'+p[0]+"</b>"+p[1]+"</div>").join("");
+L.forEach((l,li)=>{
+const cols=N.filter(n=>n.l===li).map(n=>n.p);const a=Math.min(...cols),z=Math.max(...cols);
+h+='<div class="jl"><span class="je" aria-hidden="true">'+l[0]+"</span><b>"+l[1]+"</b><span>"+l[2]+"</span></div>";
+P.forEach((p,pi)=>{const cells=N.map((n,i)=>[n,i]).filter(x=>x[0].l===li&&x[0].p===pi);h+='<div class="jc'+(pi>=a&&pi<=z?" on":"")+(pi===a?" st":"")+(pi===z?" en":"")+'">'+cells.map(x=>node(x[0],x[1])).join("")+"</div>";});
+});
+jg.innerHTML=h;
+const show=i=>{const n=N[i];jg.querySelectorAll(".vn").forEach(b=>b.classList.toggle("sel",+b.dataset.i===i));
+jp.innerHTML='<div class="jpa"><span class="big" aria-hidden="true">'+n.e+"</span><div><h4>"+n.n+'</h4><div class="note">'+L[n.l][1]+" · "+P[n.p][0]+", "+P[n.p][1].toLowerCase()+'</div><div class="mk2">'+n.k.map(k=>'<span class="pill '+k+'">'+B[k]+"</span>").join("")+(n.vt?'<span class="note">'+n.vt+"</span>":"")+'</div><div class="jcost">'+n.ct+'</div></div></div><div class="jpb"><p><b>What happens.</b> '+n.w+"</p>"+(n.x?'<div class="lkbox"><b>⚠ Where it leaks.</b> '+n.x+(n.g?' <a href="#ai">See gap '+n.g+" →</a>":"")+"</div>":'<p class="note">No major leak at this step in this example.</p>')+"</div>";};
+jg.addEventListener("click",e=>{const b=e.target.closest(".vn");if(!b)return;show(+b.dataset.i);if(window.innerWidth<760)jp.scrollIntoView({block:"nearest",behavior:"smooth"});});
+const F=[["all","All steps"],["ind","Indemnity"],["al","ALAE"],["ul","ULAE"],["x","⚠ Leak points only"]];
+jf.innerHTML=F.map((f,i)=>'<button type="button" data-f="'+f[0]+'" aria-pressed="'+(i===0)+'">'+(B[f[0]]?'<i class="pill '+f[0]+'"></i>':"")+f[1]+"</button>").join("");
+jf.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const f=b.dataset.f;jf.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));jg.querySelectorAll(".vn").forEach(v=>v.classList.toggle("dim",f!=="all"&&(f==="x"?v.dataset.x!=="1":!v.dataset.k.split(" ").includes(f))));});
+show(9);
+const tot={ind:0,al:0,ul:0};N.forEach(n=>{for(const k in n.cs)tot[k]+=n.cs[k];});
+const all=tot.ind+tot.al+tot.ul;
+const vend=N.filter(n=>n.v!==false).length,leaks=N.filter(n=>n.x).length;
+const js=document.getElementById("js");
+if(js)js.innerHTML=[[vend,"outside firms touch this one claim"],[3,"cost buckets they are booked to"],[380,"days from crash to settlement"],[leaks,"places where days or dollars leak"],["Nobody","owns the total cost of the claim"]].map(s=>"<div><b>"+s[0]+"</b><span>"+s[1]+"</span></div>").join("");
+const jcb=document.getElementById("jcb");
+if(jcb)jcb.innerHTML='<h4 class="jh4">Where this claim’s $'+(all/1000).toFixed(1)+'k went</h4><div class="cb" role="img" aria-label="Cost split of the example claim">'+["ind","al","ul"].map(k=>'<span class="'+k+'" style="width:'+(tot[k]/all*100).toFixed(2)+'%"></span>').join("")+'</div><div class="cbl">'+["ind","al","ul"].map(k=>{const pc=tot[k]/all*100;return '<span><i class="pill '+k+'">'+B[k]+"</i>"+fmt(tot[k])+" · "+(pc<2?"under 2%":Math.round(pc)+"%")+"</span>";}).join("")+"</div>";
+}
+}
+</script>
+</body>
+</html>
